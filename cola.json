@@ -181,5 +181,236 @@
     "estado": "publicado",
     "link": "https://www.instagram.com/p/De4fz1KlxsC/",
     "publicado": "2026-10-24T15:52:07.754Z"
+  },
+  {
+    "id": "2026-12-16-historia-encargue-ps5-01",
+    "fecha": "2026-12-16T19:00:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-16-historia-encargue-ps5/01.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-16-historia-encargue-ps5-02",
+    "fecha": "2026-12-16T19:01:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-16-historia-encargue-ps5/02.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-16-historia-encargue-ps5-03",
+    "fecha": "2026-12-16T19:02:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-16-historia-encargue-ps5/03.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-16-historia-encargue-ps5-04",
+    "fecha": "2026-12-16T19:03:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-16-historia-encargue-ps5/04.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-17-historia-encargue-iphone-01",
+    "fecha": "2026-12-17T19:00:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-historia-encargue-iphone/01.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-17-historia-encargue-iphone-02",
+    "fecha": "2026-12-17T19:01:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-historia-encargue-iphone/02.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-17-historia-encargue-iphone-03",
+    "fecha": "2026-12-17T19:02:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-historia-encargue-iphone/03.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-17-historia-encargue-iphone-04",
+    "fecha": "2026-12-17T19:03:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-historia-encargue-iphone/04.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-18-historia-encargue-mac-airpods-01",
+    "fecha": "2026-12-18T19:00:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-historia-encargue-mac-airpods/01.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-18-historia-encargue-mac-airpods-02",
+    "fecha": "2026-12-18T19:01:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-historia-encargue-mac-airpods/02.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-18-historia-encargue-mac-airpods-03",
+    "fecha": "2026-12-18T19:02:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-historia-encargue-mac-airpods/03.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-18-historia-encargue-mac-airpods-04",
+    "fecha": "2026-12-18T19:03:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-historia-encargue-mac-airpods/04.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-19-historia-encargue-dudas-01",
+    "fecha": "2026-12-19T19:00:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-historia-encargue-dudas/01.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-19-historia-encargue-dudas-02",
+    "fecha": "2026-12-19T19:01:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-historia-encargue-dudas/02.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-19-historia-encargue-dudas-03",
+    "fecha": "2026-12-19T19:02:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-historia-encargue-dudas/03.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-19-historia-encargue-dudas-04",
+    "fecha": "2026-12-19T19:03:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-historia-encargue-dudas/04.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-19-historia-encargue-dudas-05",
+    "fecha": "2026-12-19T19:04:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-historia-encargue-dudas/05.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-20-historia-encargue-samsung-01",
+    "fecha": "2026-12-20T19:00:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-20-historia-encargue-samsung/01.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-20-historia-encargue-samsung-02",
+    "fecha": "2026-12-20T19:01:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-20-historia-encargue-samsung/02.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-20-historia-encargue-samsung-03",
+    "fecha": "2026-12-20T19:02:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-20-historia-encargue-samsung/03.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-20-historia-encargue-samsung-04",
+    "fecha": "2026-12-20T19:03:00-03:00",
+    "tipo": "historia",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-20-historia-encargue-samsung/04.jpg"
+    ],
+    "caption": "",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
   }
 ]
