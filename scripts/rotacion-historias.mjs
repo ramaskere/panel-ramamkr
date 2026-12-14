@@ -25,21 +25,34 @@ const ahoraArt = new Date(Date.now() - 3 * 3600e3);
 const hoyArt = ahoraArt.toISOString().slice(0, 10);
 const horaArt = ahoraArt.toISOString().slice(11, 16);
 
-const { data, sha } = await read();
+let { data, sha } = await read();
 const api = makeApi(META_TOKEN);
+const MAX_FALLOS = 3; // una imagen que falla 3 corridas seguidas se saltea (evita reintentos infinitos)
 let cambios = 0;
 for (const [id, r] of Object.entries(data)) {
   if (!r.imagenes?.length) continue;
   if (r.ultima === hoyArt) continue; // ya publicó hoy
   if (horaArt < (r.hora || '08:00')) continue; // todavía no es la hora
-  try {
-    for (const url of r.imagenes) await publishStory(api, url, r.cuenta);
-    r.ultima = hoyArt;
-    cambios++;
-    console.log('Historias publicadas:', id, '(' + r.imagenes.length + ')');
-  } catch (e) {
-    console.error('Error en', id + ':', e.message);
+  // Progreso del día: si una corrida se corta a mitad, la siguiente sigue desde ahí y no repite las ya publicadas.
+  if (r.parcial?.dia !== hoyArt) r.parcial = { dia: hoyArt, n: 0, fallos: 0 };
+  let publicadas = 0;
+  while (r.parcial.n < r.imagenes.length) {
+    try {
+      await publishStory(api, r.imagenes[r.parcial.n], r.cuenta);
+      r.parcial.n++; r.parcial.fallos = 0; publicadas++;
+      sha = await write(data, sha, 'Rotación de historias: progreso ' + hoyArt);
+    } catch (e) {
+      r.parcial.fallos = (r.parcial.fallos || 0) + 1;
+      console.error('Error en', id, 'imagen', (r.parcial.n + 1) + ':', e.message);
+      if (r.parcial.fallos >= MAX_FALLOS) { console.error('Se saltea la imagen', r.parcial.n + 1); r.parcial.n++; r.parcial.fallos = 0; }
+      sha = await write(data, sha, 'Rotación de historias: progreso ' + hoyArt);
+      break; // reintenta en la próxima corrida
+    }
   }
+  if (r.parcial.n >= r.imagenes.length) {
+    r.ultima = hoyArt; delete r.parcial; cambios++;
+    sha = await write(data, sha, 'Rotación de historias: ' + hoyArt);
+  }
+  console.log('Historias publicadas:', id, '(' + publicadas + ')', r.parcial ? '| faltan ' + (r.imagenes.length - r.parcial.n) : '| completa');
 }
-if (cambios) await write(data, sha, 'Rotación de historias: ' + hoyArt);
-else console.log('Nada para publicar todavía.');
+if (!cambios) console.log('Nada para publicar todavía.');
