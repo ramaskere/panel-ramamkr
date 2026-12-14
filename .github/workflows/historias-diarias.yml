@@ -1,7 +1,6 @@
 name: Historias diarias
+# La rotación corre dentro de "Programador" (disparado cada 5 min). Este queda solo manual.
 on:
-  schedule:
-    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 permissions:
   contents: write

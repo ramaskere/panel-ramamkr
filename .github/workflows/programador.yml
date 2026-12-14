@@ -20,3 +20,10 @@ jobs:
           META_TOKEN: ${{ secrets.TOKEN_ORG_ADS }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IG_USER_ID: ${{ vars.IG_USER_ID }}
+      - name: Historias diarias (rotaciones.json)
+        if: always()
+        run: node scripts/rotacion-historias.mjs
+        env:
+          META_TOKEN: ${{ secrets.TOKEN_ORG_ADS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IG_USER_ID: ${{ vars.IG_USER_ID }}
