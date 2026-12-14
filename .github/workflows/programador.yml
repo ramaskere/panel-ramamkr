@@ -27,3 +27,12 @@ jobs:
           META_TOKEN: ${{ secrets.TOKEN_ORG_ADS }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IG_USER_ID: ${{ vars.IG_USER_ID }}
+      - name: Responder comentarios (bot)
+        if: always()
+        continue-on-error: true
+        run: node scripts/responder-comentarios.mjs
+        env:
+          META_TOKEN: ${{ secrets.TOKEN_ORG_ADS }}
+          DATA_PASS: ${{ secrets.DATA_PASS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IG_USERNAME: ${{ vars.IG_USERNAME }}
