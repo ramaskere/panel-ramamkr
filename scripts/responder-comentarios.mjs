@@ -1,4 +1,4 @@
-// Responde comentarios con palabra clave y envía el recurso en un único mensaje privado (respuesta privada al comentario).
+// Responde comentarios y mensajes directos (incluidas respuestas a historias) con palabra clave y envía el recurso en un único mensaje privado (respuesta privada al comentario).
 // Lee recursos y el interruptor de datos.enc.json (cifrado con DATA_PASS). Con el interruptor apagado solo informa (modo prueba).
 // Los logs son públicos: solo cantidades, nunca nombres, IDs ni textos.
 const { DATA_PASS, META_TOKEN, GITHUB_TOKEN, GITHUB_REPOSITORY } = process.env;
@@ -132,6 +132,38 @@ for (const m of media) {
   }
 }
 console.log(`Comentarios leídos: ${leidos} | con palabra clave: ${coinciden} | respuestas enviadas: ${enviados}${bloqueados ? ' | sin enviar por [LINK] pendiente: ' + bloqueados : ''}`);
+
+/* 2. Mensajes directos con palabra clave (incluye respuestas a historias) */
+// Solo mensajes de las últimas 24 h (ventana de Meta), una vez por mensaje, y solo si la cuenta no contestó después (respuesta manual).
+const dmRecs = recs.filter(r => !r.post);
+const conv = await g(`${page.id}/conversations`, 'GET', { platform: 'instagram', fields: 'messages.limit(10){id,message,from,created_time}', limit: '25' }, tk);
+if (!conv.ok) { console.log('Mensajes directos: sin acceso,', falla(conv)); return; }
+const dmAt = data.atendidosDm || {};
+let dmLeidos = 0, dmCoinciden = 0, dmEnviados = 0;
+for (const cv of conv.j.data || []) {
+  const msgs = cv.messages?.data || []; // del más nuevo al más viejo
+  const corte = msgs.findIndex(x => own0.has(x.from?.id) || (x.from?.username || '').toLowerCase() === want);
+  const entrantes = corte === -1 ? msgs : msgs.slice(0, corte);
+  for (const x of entrantes) {
+    dmLeidos++;
+    if (dmAt[x.id]) break; // lo anterior de esta conversación ya fue atendido
+    if (!x.message || Date.now() - new Date(x.created_time) > DIA) continue;
+    const rec = dmRecs.find(r => coincide(r, x.message));
+    if (!rec) continue;
+    dmCoinciden++;
+    if (!auto || /\[LINK\]/i.test(rec.dm) || enviados + dmEnviados >= MAX_ENVIOS) continue;
+    const texto = [elegir(rec.saludos), rec.dm, rec.pregunta].filter(Boolean).join('\n\n');
+    const pr = await enviar({ id: x.from.id }, texto);
+    await mutate(d => {
+      (d.atendidosDm ||= {})[x.id] = { recurso: rec.id, estado: pr.ok ? 'entregado' : 'error', ts: Date.now() };
+      if (pr.ok) { const r = d.recursos[rec.id]; r.enviados = (r.enviados || 0) + 1; r.dms = (r.dms || 0) + 1; }
+    });
+    if (!pr.ok) { console.log('Mensaje directo falló:', falla(pr)); continue; }
+    dmEnviados++;
+    break; // una respuesta por conversación
+  }
+}
+console.log(`Mensajes directos leídos: ${dmLeidos} | con palabra clave: ${dmCoinciden} | respuestas enviadas: ${dmEnviados}`);
 }
 let n = 0;
 for (const c of cuentas) { console.log(`Cuenta ${++n} de ${cuentas.length}`); await procesar(c).catch(e => console.log('Error:', e.message)); }
