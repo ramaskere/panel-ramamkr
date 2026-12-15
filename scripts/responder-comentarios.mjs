@@ -134,7 +134,7 @@ for (const m of media) {
 console.log(`Comentarios leídos: ${leidos} | con palabra clave: ${coinciden} | respuestas enviadas: ${enviados}${bloqueados ? ' | sin enviar por [LINK] pendiente: ' + bloqueados : ''}`);
 
 /* 2. Mensajes directos con palabra clave (incluye respuestas a historias) */
-// Solo mensajes de las últimas 24 h (ventana de Meta), una vez por mensaje, y solo si la cuenta no contestó después (respuesta manual).
+// Solo mensajes de las últimas 24 h (ventana de Meta), una vez por persona cada 24 h, y solo si la cuenta no contestó después (respuesta manual).
 const dmRecs = recs.filter(r => !r.post);
 const conv = await g(`${page.id}/conversations`, 'GET', { platform: 'instagram', fields: 'messages.limit(10){id,message,from,created_time}', limit: '25' }, tk);
 if (!conv.ok) { console.log('Mensajes directos: sin acceso,', falla(conv)); return; }
@@ -151,12 +151,14 @@ for (const cv of conv.j.data || []) {
     const rec = dmRecs.find(r => coincide(r, x.message));
     if (!rec) continue;
     dmCoinciden++;
+    const quien = want + ':' + x.from?.id;
+    if (Date.now() - ((data.dmPersonas || {})[quien] || 0) < DIA) break; // una respuesta por persona cada 24 h
     if (!auto || /\[LINK\]/i.test(rec.dm) || enviados + dmEnviados >= MAX_ENVIOS) continue;
     const texto = [elegir(rec.saludos), rec.dm, rec.pregunta].filter(Boolean).join('\n\n');
     const pr = await enviar({ id: x.from.id }, texto);
     await mutate(d => {
       (d.atendidosDm ||= {})[x.id] = { recurso: rec.id, estado: pr.ok ? 'entregado' : 'error', ts: Date.now() };
-      if (pr.ok) { const r = d.recursos[rec.id]; r.enviados = (r.enviados || 0) + 1; r.dms = (r.dms || 0) + 1; }
+      if (pr.ok) { (d.dmPersonas ||= {})[quien] = Date.now(); const r = d.recursos[rec.id]; r.enviados = (r.enviados || 0) + 1; r.dms = (r.dms || 0) + 1; }
     });
     if (!pr.ok) { console.log('Mensaje directo falló:', falla(pr)); continue; }
     dmEnviados++;
