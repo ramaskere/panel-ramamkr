@@ -528,5 +528,33 @@
     "caption": "Te garantizamos 2 cosas. Y no es chamuyo.\n\n🔒 Precio congelado: el precio que reservás es el que pagás, aunque el dólar suba mañana.\n\n📦 Original y sellado: llega en su caja sellada de fábrica. Nuevo, nunca activado. Lo abrís vos.\n\nY eso no es todo:\n⚡ En 1 a 3 días.\n💬 Te avisamos en cada paso.\n🎁 Con regalos.\n\nComentá ENCARGUE y decinos cuál querés.",
     "cuenta": "goapple.sj",
     "estado": "pendiente"
+  },
+  {
+    "id": "2027-01-01-particular-loteria",
+    "fecha": "2027-01-01T13:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2027-01-01-particular-loteria/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2027-01-01-particular-loteria/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2027-01-01-particular-loteria/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2027-01-01-particular-loteria/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2027-01-01-particular-loteria/05.jpg"
+    ],
+    "caption": "Comprarle a un particular es una lotería. 🎲\n\nNunca sabés si la batería está como dice, si lo abrieron o lo repararon, si está bloqueado o reportado, ni a quién reclamarle si falla.\n\nY el precio, casi igual. Ahorrás poco y arriesgás mucho.\n\nAcá no hay sorpresas:\n📦 Caja sellada de fábrica. Nuevo, nunca activado.\n🎯 El modelo, color y capacidad que pediste.\n🎁 Con regalos.\n\nNo juegues con tu plata. Comentá ENCARGUE y decinos cuál querés.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2027-01-03-cinco-preguntas",
+    "fecha": "2027-01-03T13:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2027-01-03-cinco-preguntas/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2027-01-03-cinco-preguntas/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2027-01-03-cinco-preguntas/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2027-01-03-cinco-preguntas/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2027-01-03-cinco-preguntas/05.jpg"
+    ],
+    "caption": "5 preguntas antes de pagar un encargue. Si no te las responden, no pagues. 👇\n\n1. ¿Tienen dónde encontrarlos? Un lugar real, no solo un perfil.\n2. ¿Hay clientes reales? Entregas y reseñas, no fotos de catálogo.\n3. ¿Te dicen el plazo exacto? No \"en unos días\".\n4. ¿Te llega sellado? Con el modelo, color y capacidad que pediste.\n5. ¿Te avisan en qué estado está? Sin que tengas que perseguirlos.\n\nHacenos las 5 a nosotros. Te respondemos todas.\n\nComentá ENCARGUE y preguntanos lo que quieras.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
   }
 ]
