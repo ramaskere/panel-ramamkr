@@ -486,5 +486,47 @@
     "caption": "Dejá de conformarte con \"es lo que hay\".\n\n¿Cuántas veces te conformaste con menos capacidad, con el modelo del año pasado, con otro color o con uno usado?\n\nAcá elegís todo: modelo, capacidad y color. Siempre sellado.\n\n✓ En 1 a 3 días.\n✓ Con el precio de hoy.\n✓ En cuotas y con factura.\n✓ Con regalos: funda, vidrio, cargador completo y parlante JBL.\n\nComentá ENCARGUE y decinos cuál querés.",
     "cuenta": "goapple.sj",
     "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-26-catalogo",
+    "fecha": "2026-12-26T13:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-26-catalogo/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-26-catalogo/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-26-catalogo/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-26-catalogo/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-26-catalogo/05.jpg"
+    ],
+    "caption": "No es solo iPhone. 👀\n\nPor encargue te conseguimos:\n📱 iPhone, todos los modelos.\n💻 MacBook Air y Pro.\n🎧 AirPods.\n⌚ Watch, iPad y accesorios.\n🎮 PlayStation y Xbox.\n📲 Samsung Galaxy.\n\nTodo sellado, en 1 a 3 días y con el precio de hoy.\n\n¿No sabés cuál elegir? Contanos para qué lo usás y tu presupuesto, y te pasamos opciones.\n\nComentá ENCARGUE y decinos qué buscás.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-28-formas-de-pago",
+    "fecha": "2026-12-28T13:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-28-formas-de-pago/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-28-formas-de-pago/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-28-formas-de-pago/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-28-formas-de-pago/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-28-formas-de-pago/05.jpg"
+    ],
+    "caption": "¿Cómo lo pagás? Más fácil de lo que pensás. 👇\n\n💵 Efectivo.\n🏦 Transferencia.\n💳 Tarjeta de crédito en cuotas.\n\nAsí funciona:\n1. Elegís modelo, color y capacidad.\n2. Pagás el total y reservás.\n3. El precio queda congelado, aunque el dólar suba.\n4. Te llega en 1 a 3 días, sellado y con tus regalos.\n\nLas cuotas son con tarjeta de crédito.\n\nComentá ENCARGUE y te pasamos el precio de hoy.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-30-dos-garantias",
+    "fecha": "2026-12-30T13:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-30-dos-garantias/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-30-dos-garantias/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-30-dos-garantias/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-30-dos-garantias/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-30-dos-garantias/05.jpg"
+    ],
+    "caption": "Te garantizamos 2 cosas. Y no es chamuyo.\n\n🔒 Precio congelado: el precio que reservás es el que pagás, aunque el dólar suba mañana.\n\n📦 Original y sellado: llega en su caja sellada de fábrica. Nuevo, nunca activado. Lo abrís vos.\n\nY eso no es todo:\n⚡ En 1 a 3 días.\n💬 Te avisamos en cada paso.\n🎁 Con regalos.\n\nComentá ENCARGUE y decinos cuál querés.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
   }
 ]
