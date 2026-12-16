@@ -96,6 +96,11 @@ async function precios(grupo) {
   } catch { console.log('Precios: sin conexión'); preciosCache[grupo] = ''; }
   return preciosCache[grupo];
 }
+if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
+  const r = await fetch(`${process.env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/precios_encargue_publicos?select=grupo`, { headers: { apikey: process.env.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + process.env.SUPABASE_ANON_KEY } }).catch(() => null);
+  const rows = r && r.ok ? await r.json() : null;
+  console.log(rows ? `Precios del CRM en total: ${rows.length} en ${new Set(rows.map(x => x.grupo)).size} grupos` : `Precios del CRM: sin acceso (${r ? r.status : 'sin conexión'})`);
+}
 for (const grupo of new Set(recursos.map(r => String(r.precios || '').trim()).filter(Boolean))) { const p = await precios(grupo); console.log(`Precios del CRM para un grupo: ${p ? p.split('\n').length : 0}`); }
 
 async function procesar(want) {
