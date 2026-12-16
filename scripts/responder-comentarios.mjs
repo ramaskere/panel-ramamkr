@@ -97,6 +97,31 @@ async function enviar(recipient, text) {
 }
 // Un campo con varias líneas se interpreta como variantes: se elige una al azar.
 const elegir = t => { const l = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); return l.length ? l[Math.floor(Math.random() * l.length)] : ''; };
+// Precios por encargue desde el CRM (vista pública de solo lectura). Si el recurso tiene "precios" (un grupo, ej. PlayStation),
+// los precios activos de ese grupo van donde diga {precios} en el mensaje, o al final del mensaje si no está.
+// Sin acceso o sin precios, se manda el mensaje sin la línea de precios: nunca un precio inventado.
+const preciosCache = {};
+async function precios(grupo) {
+  const { SUPABASE_URL, SUPABASE_ANON_KEY } = process.env;
+  if (!grupo || !SUPABASE_URL || !SUPABASE_ANON_KEY) return '';
+  if (grupo in preciosCache) return preciosCache[grupo];
+  try {
+    const q = new URLSearchParams({ select: 'producto,precio_usd', grupo: 'ilike.' + grupo, order: 'orden.asc,producto.asc' });
+    const r = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/precios_encargue_publicos?${q}`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY } });
+    const rows = r.ok ? await r.json() : [];
+    if (!r.ok) console.log('Precios: sin acceso, error', r.status);
+    preciosCache[grupo] = rows.map(x => `▪️ ${x.producto}: USD ${Number(x.precio_usd).toLocaleString('es-AR', { maximumFractionDigits: 2 })}`).join('\n');
+  } catch { console.log('Precios: sin conexión'); preciosCache[grupo] = ''; }
+  return preciosCache[grupo];
+}
+async function mensaje(rec) {
+  let dm = String(rec.dm || '');
+  if (rec.precios) {
+    const p = await precios(String(rec.precios).trim());
+    dm = dm.includes('{precios}') ? dm.replace('{precios}', p).replace(/\n{3,}/g, '\n\n').trim() : [dm, p].filter(Boolean).join('\n\n');
+  } else dm = dm.replace('{precios}', '').trim();
+  return [elegir(rec.saludos), dm, rec.pregunta].filter(Boolean).join('\n\n');
+}
 const falla = r => `error ${r.status} (código ${r.j.error?.code}/${r.j.error?.error_subcode || '-'}): ${r.j.error?.message}`;
 
 /* 1. Comentarios nuevos con palabra clave */
@@ -114,7 +139,7 @@ for (const m of media) {
     if (!auto) continue;
     if (/\[LINK\]/i.test(rec.dm)) { bloqueados++; continue; }
     if (enviados >= MAX_ENVIOS) continue;
-    const primero = [elegir(rec.saludos), rec.dm, rec.pregunta].filter(Boolean).join('\n\n'); // un solo mensaje: saludo (variable), recurso y, si hay, la pregunta al final
+    const primero = await mensaje(rec); // un solo mensaje: saludo (variable), recurso y, si hay, la pregunta al final
     const pr = await enviar({ comment_id: x.id }, primero);
     if (!pr.ok) {
       console.log('Respuesta privada falló:', falla(pr));
@@ -154,7 +179,7 @@ for (const cv of conv.j.data || []) {
     const quien = want + ':' + x.from?.id;
     if (Date.now() - ((data.dmPersonas || {})[quien] || 0) < DIA) break; // una respuesta por persona cada 24 h
     if (!auto || /\[LINK\]/i.test(rec.dm) || enviados + dmEnviados >= MAX_ENVIOS) continue;
-    const texto = [elegir(rec.saludos), rec.dm, rec.pregunta].filter(Boolean).join('\n\n');
+    const texto = await mensaje(rec);
     const pr = await enviar({ id: x.from.id }, texto);
     await mutate(d => {
       (d.atendidosDm ||= {})[x.id] = { recurso: rec.id, estado: pr.ok ? 'entregado' : 'error', ts: Date.now() };

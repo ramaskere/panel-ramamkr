@@ -36,3 +36,5 @@ jobs:
           DATA_PASS: ${{ secrets.DATA_PASS }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IG_USERNAME: ${{ vars.IG_USERNAME }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
