@@ -79,6 +79,25 @@ if (!recursos.length) process.exit(0);
 const cuentas = (data.config?.cuentas?.lista || [process.env.IG_USERNAME || 'ramaruiz.ads']).map(x => String(x).toLowerCase());
 const cuentaDe = r => String(r.cuenta || cuentas[0]).toLowerCase();
 
+// Precios por encargue desde el CRM (vista pública de solo lectura). Si el recurso tiene "precios" (un grupo, ej. PlayStation),
+// los precios activos de ese grupo van donde diga {precios} en el mensaje, o al final del mensaje si no está.
+// Sin acceso o sin precios, se manda el mensaje sin la línea de precios: nunca un precio inventado.
+const preciosCache = {};
+async function precios(grupo) {
+  const { SUPABASE_URL, SUPABASE_ANON_KEY } = process.env;
+  if (!grupo || !SUPABASE_URL || !SUPABASE_ANON_KEY) return '';
+  if (grupo in preciosCache) return preciosCache[grupo];
+  try {
+    const q = new URLSearchParams({ select: 'producto,precio_usd', grupo: 'ilike.' + grupo, order: 'orden.asc,producto.asc' });
+    const r = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/precios_encargue_publicos?${q}`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY } });
+    const rows = r.ok ? await r.json() : [];
+    if (!r.ok) console.log('Precios: sin acceso, error', r.status);
+    preciosCache[grupo] = rows.map(x => `▪️ ${x.producto}: USD ${Number(x.precio_usd).toLocaleString('es-AR', { maximumFractionDigits: 2 })}`).join('\n');
+  } catch { console.log('Precios: sin conexión'); preciosCache[grupo] = ''; }
+  return preciosCache[grupo];
+}
+for (const grupo of new Set(recursos.map(r => String(r.precios || '').trim()).filter(Boolean))) { const p = await precios(grupo); console.log(`Precios del CRM para un grupo: ${p ? p.split('\n').length : 0}`); }
+
 async function procesar(want) {
 const auto = autoFor(want);
 const recs = recursos.filter(r => cuentaDe(r) === want);
@@ -97,23 +116,6 @@ async function enviar(recipient, text) {
 }
 // Un campo con varias líneas se interpreta como variantes: se elige una al azar.
 const elegir = t => { const l = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); return l.length ? l[Math.floor(Math.random() * l.length)] : ''; };
-// Precios por encargue desde el CRM (vista pública de solo lectura). Si el recurso tiene "precios" (un grupo, ej. PlayStation),
-// los precios activos de ese grupo van donde diga {precios} en el mensaje, o al final del mensaje si no está.
-// Sin acceso o sin precios, se manda el mensaje sin la línea de precios: nunca un precio inventado.
-const preciosCache = {};
-async function precios(grupo) {
-  const { SUPABASE_URL, SUPABASE_ANON_KEY } = process.env;
-  if (!grupo || !SUPABASE_URL || !SUPABASE_ANON_KEY) return '';
-  if (grupo in preciosCache) return preciosCache[grupo];
-  try {
-    const q = new URLSearchParams({ select: 'producto,precio_usd', grupo: 'ilike.' + grupo, order: 'orden.asc,producto.asc' });
-    const r = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/precios_encargue_publicos?${q}`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY } });
-    const rows = r.ok ? await r.json() : [];
-    if (!r.ok) console.log('Precios: sin acceso, error', r.status);
-    preciosCache[grupo] = rows.map(x => `▪️ ${x.producto}: USD ${Number(x.precio_usd).toLocaleString('es-AR', { maximumFractionDigits: 2 })}`).join('\n');
-  } catch { console.log('Precios: sin conexión'); preciosCache[grupo] = ''; }
-  return preciosCache[grupo];
-}
 async function mensaje(rec) {
   let dm = String(rec.dm || '');
   if (rec.precios) {
