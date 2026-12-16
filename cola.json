@@ -489,7 +489,7 @@
   },
   {
     "id": "2026-12-26-catalogo",
-    "fecha": "2026-12-26T13:00:00-03:00",
+    "fecha": "2026-12-20T13:00:00-03:00",
     "imagenes": [
       "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-26-catalogo/01.jpg",
       "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-26-catalogo/02.jpg",
@@ -503,7 +503,7 @@
   },
   {
     "id": "2026-12-28-formas-de-pago",
-    "fecha": "2026-12-28T13:00:00-03:00",
+    "fecha": "2026-12-22T13:00:00-03:00",
     "imagenes": [
       "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-28-formas-de-pago/01.jpg",
       "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-28-formas-de-pago/02.jpg",
@@ -554,6 +554,216 @@
       "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2027-01-03-cinco-preguntas/05.jpg"
     ],
     "caption": "5 preguntas antes de pagar un encargue. Si no te las responden, no pagues. 👇\n\n1. ¿Tienen dónde encontrarlos? Un lugar real, no solo un perfil.\n2. ¿Hay clientes reales? Entregas y reseñas, no fotos de catálogo.\n3. ¿Te dicen el plazo exacto? No \"en unos días\".\n4. ¿Te llega sellado? Con el modelo, color y capacidad que pediste.\n5. ¿Te avisan en qué estado está? Sin que tengas que perseguirlos.\n\nHacenos las 5 a nosotros. Te respondemos todas.\n\nComentá ENCARGUE y preguntanos lo que quieras.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-17-bateria",
+    "fecha": "2026-12-17T10:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-bateria/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-bateria/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-bateria/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-bateria/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-bateria/05.jpg"
+    ],
+    "caption": "Tu batería se gasta por esto. 🔋\n\n5 trucos para que dure años:\n\n1. Activá la carga optimizada (Ajustes › Batería › Carga).\n2. En los modelos nuevos podés fijar el límite en 80%.\n3. No lo dejes al sol ni en el auto.\n4. No juegues mientras carga y no lo cargues bajo la almohada.\n5. Usá cargadores certificados y no lo dejes llegar a 0%.\n\nGuardalo para cuando lo necesites. 📌\n\n¿Buscás uno nuevo? Comentá ENCARGUE.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-17-region",
+    "fecha": "2026-12-17T20:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-region/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-region/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-region/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-region/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-region/05.jpg"
+    ],
+    "caption": "¿Tu iPhone es de otra región? Revisalo en 10 segundos. 🌎\n\nAjustes › General › Información › Número de modelo. Tocá el número una vez y cambia de formato.\n\n🔤 Las letras antes de la barra indican para qué región se fabricó.\n\nY la primera letra:\nM = nuevo\nF = reacondicionado\nN = reemplazo\n\nGuardalo antes de comprar. 📌\n\nComentá ENCARGUE: acá te llega sellado y nuevo.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-18-camara",
+    "fecha": "2026-12-18T10:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-camara/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-camara/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-camara/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-camara/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-camara/05.jpg"
+    ],
+    "caption": "Tu cámara hace cosas que no sabés. 📸\n\n▦ Cuadrícula y nivel: Ajustes › Cámara.\n🎥 Video al instante: mantené apretado el disparador.\n⚡ Ráfaga: deslizá el disparador a la izquierda.\n🔤 Texto en vivo: apuntá a un cartel o un CBU y copiá el texto.\n🌍 Y lo podés traducir desde la foto.\n\nGuardalo para probarlo después. 📌\n\n¿Buscás uno nuevo? Comentá ENCARGUE.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-18-esperar",
+    "fecha": "2026-12-18T13:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-esperar/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-esperar/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-esperar/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-esperar/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-esperar/05.jpg"
+    ],
+    "caption": "Esperar te sale plata. ⏳\n\nLos equipos se compran en dólares y el precio en pesos se mueve con él. Si esperás al mes que viene, terminás pagando más por el mismo equipo.\n\nAcá reservás hoy y el precio queda congelado, aunque el dólar suba mañana.\n\n¿No tenés todo junto? Pagalo en cuotas con tarjeta.\n\nComentá ENCARGUE y te pasamos el precio de hoy.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-18-caja-sellada",
+    "fecha": "2026-12-18T20:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-caja-sellada/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-caja-sellada/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-caja-sellada/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-caja-sellada/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-18-caja-sellada/05.jpg"
+    ],
+    "caption": "Caja sellada no siempre es nuevo. 📦\n\n3 cosas para revisar:\n\n1. Ciclos de batería: Ajustes › General › Información. Uno nuevo tiene muy pocos.\n2. Cobertura: entrá a checkcoverage.apple.com con el número de serie. Si ya figura activado antes de que lo prendas vos, no es nuevo.\n3. Historial de piezas: Ajustes › General › Información.\n\nGuardalo. 📌 Comentá ENCARGUE: sellado de fábrica, nunca activado.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-19-17-vs-pro",
+    "fecha": "2026-12-19T10:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-17-vs-pro/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-17-vs-pro/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-17-vs-pro/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-17-vs-pro/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-17-vs-pro/05.jpg"
+    ],
+    "caption": "¿17 o 17 Pro? No pagues de más. 👇\n\nEn qué son iguales: pantalla de 120 Hz, 256 GB de base y cámara principal de 48 MP.\n\nQué tiene el Pro: teleobjetivo para fotos de lejos, más batería y funciones de video pro.\n\n📱 17: redes, fotos del día a día y mejor precio.\n📱 17 Pro: fotos de lejos, mucho video y más batería.\n\nComentá ENCARGUE y te pasamos el precio de los dos.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-19-resellado",
+    "fecha": "2026-12-19T20:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-resellado/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-resellado/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-resellado/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-resellado/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-19-resellado/05.jpg"
+    ],
+    "caption": "El truco del resellado. 🎭\n\nAbren la caja, usan o cambian el equipo, la vuelven a cerrar y te la venden \"sellada\" al precio de uno nuevo.\n\nSeñales:\n🎞️ Film plástico envolviendo todo: las cajas nuevas de iPhone ya no lo traen.\n🏷️ Sellos despegados o torcidos.\n📐 Tapa que no cierra justo.\n🔢 IMEI de la caja distinto al de Ajustes.\n\nGuardalo. 📌 Comentá ENCARGUE: sellado de fábrica, lo abrís vos.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-20-pasar-todo",
+    "fecha": "2026-12-20T10:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-20-pasar-todo/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-20-pasar-todo/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-20-pasar-todo/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-20-pasar-todo/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-20-pasar-todo/05.jpg"
+    ],
+    "caption": "Cambiás de iPhone y no perdés nada. 🔄\n\nAntes: los dos con batería, Wi-Fi y Bluetooth prendidos y tu clave de Apple a mano.\n\nInicio rápido:\n1. Prendé el nuevo al lado del viejo.\n2. Tocá Continuar cuando aparezca \"Configurar\".\n3. Escaneá la animación y transferí los datos.\n\n💬 WhatsApp: hacé la copia antes (Ajustes › Chats › Copia de seguridad).\n🤖 Si venís de Android, usá la app Migrar a iOS.\n\nGuardalo. 📌 ¿Te toca cambiar? Comentá ENCARGUE.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-20-cuenta-trucha",
+    "fecha": "2026-12-20T20:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-20-cuenta-trucha/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-20-cuenta-trucha/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-20-cuenta-trucha/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-20-cuenta-trucha/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-20-cuenta-trucha/05.jpg"
+    ],
+    "caption": "Esa cuenta te va a estafar. 🚩\n\nSeñales en el perfil: cuenta nueva, solo fotos de catálogo y comentarios desactivados.\n\nSeñales en la charla: precio muy por debajo, te apuran y te piden transferir a otro nombre.\n\nAntes de pagar, pedí: dónde están, entregas reales y plazo exacto.\n\nGuardalo y compartilo. 📌\n\nComentá ENCARGUE y preguntanos todo.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-21-atajos",
+    "fecha": "2026-12-21T10:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-21-atajos/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-21-atajos/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-21-atajos/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-21-atajos/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-21-atajos/05.jpg"
+    ],
+    "caption": "Usás tu iPhone a la mitad. ⚡\n\n👆 Tocar atrás: Ajustes › Accesibilidad › Tocar › Tocar atrás.\n⌨️ Mantené la barra espaciadora y movés el cursor como un mouse.\n↩️ Deshacer: deslizá con tres dedos a la izquierda.\n📄 Captura de página entera en Safari.\n🔎 Buscá cualquier cosa deslizando hacia abajo en el inicio.\n\nGuardalo. 📌 ¿Buscás uno nuevo? Comentá ENCARGUE.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-21-pagar-antes",
+    "fecha": "2026-12-21T20:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-21-pagar-antes/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-21-pagar-antes/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-21-pagar-antes/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-21-pagar-antes/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-21-pagar-antes/05.jpg"
+    ],
+    "caption": "¿Pagar antes de tenerlo? Sí. 🤝\n\nPorque así congelamos tu precio: pagás, reservás y ese día compramos tu equipo. Si mañana sube el dólar, tu precio ya quedó fijo.\n\nY no quedás a ciegas:\n💬 Te avisamos en cada paso.\n⚡ 1 a 3 días desde que reservás.\n📦 Lo retirás sellado.\n\nAntes de pagar, preguntanos todo: dónde estamos, entregas reales, lo que quieras.\n\nComentá ENCARGUE.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-22-capacidad",
+    "fecha": "2026-12-22T10:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-22-capacidad/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-22-capacidad/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-22-capacidad/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-22-capacidad/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-22-capacidad/05.jpg"
+    ],
+    "caption": "¿256, 512 o 1 TB? No te equivoques. 💾\n\n256 GB: redes, WhatsApp y fotos. Lo que necesita la mayoría.\n512 GB: filmás en 4K (un minuto ocupa unos 400 MB), tenés muchos juegos o lo vas a usar varios años.\n1 TB: filmás como profesional o no querés borrar nunca nada.\n\n¿Dudás? Comentá ENCARGUE, contanos cómo lo usás y te ayudamos a elegir.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-22-dia-retiro",
+    "fecha": "2026-12-22T20:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-22-dia-retiro/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-22-dia-retiro/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-22-dia-retiro/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-22-dia-retiro/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-22-dia-retiro/05.jpg"
+    ],
+    "caption": "El día que lo retirás, revisá esto. ✅\n\nLa caja: sellos intactos y modelo, color y capacidad que pediste.\n\nEl equipo: IMEI igual al de la caja (Ajustes › General › Información), batería al 100% y casi sin ciclos, Face ID y cámaras andando.\n\nY lo que viene: cable, tus regalos completos y tu comprobante.\n\nGuardalo. 📌 Comentá ENCARGUE.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-23-vale-mas",
+    "fecha": "2026-12-23T10:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-23-vale-mas/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-23-vale-mas/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-23-vale-mas/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-23-vale-mas/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-23-vale-mas/05.jpg"
+    ],
+    "caption": "Tu iPhone vale menos por esto. 💸\n\n🛡️ Funda y vidrio desde el primer día.\n📦 Guardá la caja completa.\n🔋 Cuidá la batería: es lo primero que miran (Ajustes › Batería › Estado).\n🔧 Ojo con las reparaciones con piezas no originales: el iPhone lo muestra en Ajustes › General › Información.\n\nGuardalo. 📌 ¿Querés arrancar con uno sellado? Comentá ENCARGUE.",
+    "cuenta": "goapple.sj",
+    "estado": "pendiente"
+  },
+  {
+    "id": "2026-12-23-usado-vs-sellado",
+    "fecha": "2026-12-23T20:00:00-03:00",
+    "imagenes": [
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-23-usado-vs-sellado/01.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-23-usado-vs-sellado/02.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-23-usado-vs-sellado/03.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-23-usado-vs-sellado/04.jpg",
+      "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-23-usado-vs-sellado/05.jpg"
+    ],
+    "caption": "Usado \"como nuevo\" te sale más caro. 🧮\n\nLo que no te dicen: batería al 85%, reparaciones que no te cuentan y equipos bloqueados o reportados.\n\nLa cuenta real:\n✕ Usado: batería gastada, historia desconocida, vale menos al revender.\n✓ Sellado: batería al 100%, sos el primer dueño, vale más al revender y viene con regalos.\n\nY en cuotas con tarjeta la diferencia se hace chica.\n\nComentá ENCARGUE y te pasamos el precio de hoy.",
     "cuenta": "goapple.sj",
     "estado": "pendiente"
   }
