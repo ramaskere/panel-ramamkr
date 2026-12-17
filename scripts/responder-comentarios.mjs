@@ -93,11 +93,11 @@ const fechaArt = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 
 // Lead en el panel: todo el que pregunta en goapple.sj, y en otras cuentas solo quien entra a un flujo con botones.
 const CUENTAS_CON_LEADS = ['goapple.sj'];
 const registraLead = (cuenta, btns) => btns.length > 0 || CUENTAS_CON_LEADS.includes(cuenta);
-function anotarLead(d, cuenta, igsid, user, rec, nota) {
+function anotarLead(d, cuenta, igsid, user, rec, nota, origen) {
   const id = 'bot-' + huella(cuenta + ':' + igsid);
   const prev = (d.leads ||= {})[id] || {};
   const u = user ? '@' + String(user).replace(/^@/, '') : prev.usuario || '';
-  d.leads[id] = { ...prev, cuenta, nombre: prev.nombre || u || 'Contacto de Instagram', usuario: u, fecha: prev.fecha || fechaArt(), origen: prev.origen || 'rec:' + rec.id,
+  d.leads[id] = { ...prev, cuenta, nombre: prev.nombre || u || 'Contacto de Instagram', usuario: u, fecha: prev.fecha || fechaArt(), origen: prev.origen || origen || 'rec:' + rec.id,
     etapa: prev.etapa || 'nuevo', notas: [prev.notas, `${fechaArt()} bot: ${nota}`].filter(Boolean).join('\n'), creado: prev.creado || Date.now() };
 }
 
@@ -165,7 +165,7 @@ for (const m of media) {
       (d.atendidos ||= {})[x.id] = { recurso: rec.id, estado: 'entregado', sid, user: x.username || '', ts: Date.now() };
       const r = d.recursos[rec.id]; r.comentarios = (r.comentarios || 0) + 1; r.enviados = (r.enviados || 0) + 1;
       if (btns.length && sid) abrirFlujo(d, want + ':' + sid, rec, pr, primero);
-      if (sid && registraLead(want, btns)) anotarLead(d, want, sid, x.username, rec, 'comentó la palabra clave en un post');
+      if (sid && registraLead(want, btns)) anotarLead(d, want, sid, x.username, rec, `comentó "${String(x.text).slice(0, 60)}" en un post (${rec.nombre || rec.id})`, (d.posts || {})['ig-' + m.id] ? 'post:ig-' + m.id : '');
     });
     enviados++;
   }
