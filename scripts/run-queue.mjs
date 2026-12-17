@@ -14,10 +14,17 @@ async function read() {
   return { items: JSON.parse(Buffer.from(j.content, 'base64').toString('utf8')), sha: j.sha };
 }
 async function write(items, sha, msg) {
-  const body = { message: msg, content: Buffer.from(JSON.stringify(items, null, 2) + '\n').toString('base64'), ...(sha ? { sha } : {}) };
-  const r = await gh(URL_Q, { method: 'PUT', body: JSON.stringify(body) });
-  if (!r.ok) throw new Error('GitHub ' + r.status + ' al guardar la cola.');
-  return (await r.json()).content.sha;
+  const txt = JSON.stringify(items, null, 2) + '\n';
+  for (let i = 1; ; i++) {
+    const body = { message: msg, content: Buffer.from(txt).toString('base64'), ...(sha ? { sha } : {}) };
+    const r = await gh(URL_Q, { method: 'PUT', body: JSON.stringify(body) });
+    if (r.ok) return (await r.json()).content.sha;
+    if (i >= 4 || r.status < 500 && r.status !== 409) throw new Error('GitHub ' + r.status + ' al guardar la cola.');
+    console.log('GitHub ' + r.status + ' al guardar la cola, reintento ' + i);
+    await new Promise(ok => setTimeout(ok, 3000 * i));
+    const g = await gh(URL_Q + '?t=' + Date.now()); // si el guardado anterior entró igual, seguimos con ese
+    if (g.ok) { const j = await g.json(); if (Buffer.from(j.content, 'base64').toString('utf8') === txt) return j.sha; sha = j.sha; }
+  }
 }
 
 let { items, sha } = await read();

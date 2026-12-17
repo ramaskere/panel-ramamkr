@@ -449,7 +449,7 @@
   },
   {
     "id": "2026-12-17-no-tenemos-stock",
-    "fecha": "2026-12-17T13:00:00-03:00",
+    "fecha": "2026-12-17T19:50:00-03:00",
     "imagenes": [
       "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-no-tenemos-stock/01.jpg",
       "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-no-tenemos-stock/02.jpg",
@@ -459,7 +459,7 @@
     ],
     "caption": "No tenemos stock. Y eso te conviene.\n\n¿Buscaste el modelo que querías y te ofrecieron otro color, otra capacidad o \"lo que hay\"?\n\nAcá no elegís de lo que sobró. Nos decís cuál querés y lo conseguimos:\n✓ El modelo, color y capacidad exactos.\n✓ Sellado de fábrica.\n✓ En 1 a 3 días.\n✓ Con el precio de hoy congelado.\n\nY con regalos: funda, vidrio, cargador completo y un parlante JBL.\n\nComentá ENCARGUE y decinos cuál querés.",
     "cuenta": "goapple.sj",
-    "estado": "publicando"
+    "estado": "pendiente"
   },
   {
     "id": "2026-12-19-vitrina-vacia",
@@ -591,7 +591,7 @@
   },
   {
     "id": "2026-12-17-region",
-    "fecha": "2026-12-17T20:00:00-03:00",
+    "fecha": "2026-12-17T21:00:00-03:00",
     "imagenes": [
       "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-region/01.jpg",
       "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-17-region/02.jpg",
