@@ -1,0 +1,29 @@
+name: Exportar datos (cifrado)
+# Descifra los datos con DATA_PASS y los vuelve a cifrar con la llave pública que se pasa. El archivo dura 1 día.
+on:
+  workflow_dispatch:
+    inputs:
+      llave:
+        description: 'Llave pública RSA en base64'
+        required: true
+permissions:
+  contents: read
+jobs:
+  exportar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/exportar-datos.mjs
+        env:
+          DATA_PASS: ${{ secrets.DATA_PASS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          LLAVE: ${{ inputs.llave }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: export
+          path: export.json
+          retention-days: 1
