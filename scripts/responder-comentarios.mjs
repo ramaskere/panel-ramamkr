@@ -90,7 +90,9 @@ if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
   console.log(r && r.ok ? `Precios del CRM: ${preciosRows.length} en ${new Set(preciosRows.map(x => x.grupo)).size} grupos` : `Precios del CRM: sin acceso (${r ? r.status : 'sin conexión'})`);
 }
 const fechaArt = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
-// Lead en el panel para quien entra a un flujo con botones (solo recursos con botones: no cambia nada de los demás).
+// Lead en el panel: todo el que pregunta en goapple.sj, y en otras cuentas solo quien entra a un flujo con botones.
+const CUENTAS_CON_LEADS = ['goapple.sj'];
+const registraLead = (cuenta, btns) => btns.length > 0 || CUENTAS_CON_LEADS.includes(cuenta);
 function anotarLead(d, cuenta, igsid, user, rec, nota) {
   const id = 'bot-' + huella(cuenta + ':' + igsid);
   const prev = (d.leads ||= {})[id] || {};
@@ -162,7 +164,8 @@ for (const m of media) {
     await mutate(d => {
       (d.atendidos ||= {})[x.id] = { recurso: rec.id, estado: 'entregado', sid, user: x.username || '', ts: Date.now() };
       const r = d.recursos[rec.id]; r.comentarios = (r.comentarios || 0) + 1; r.enviados = (r.enviados || 0) + 1;
-      if (btns.length && sid) { abrirFlujo(d, want + ':' + sid, rec, pr, primero); anotarLead(d, want, sid, x.username, rec, 'comentó la palabra clave'); }
+      if (btns.length && sid) abrirFlujo(d, want + ':' + sid, rec, pr, primero);
+      if (sid && registraLead(want, btns)) anotarLead(d, want, sid, x.username, rec, 'comentó la palabra clave en un post');
     });
     enviados++;
   }
@@ -233,7 +236,8 @@ for (const cv of conv.j.data || []) {
       (d.atendidosDm ||= {})[x.id] = { recurso: rec.id, estado: pr.ok ? 'entregado' : 'error', ts: Date.now() };
       if (pr.ok) {
         (d.dmPersonas ||= {})[quien] = Date.now(); const r = d.recursos[rec.id]; r.enviados = (r.enviados || 0) + 1; r.dms = (r.dms || 0) + 1;
-        if (btns.length) { abrirFlujo(d, quien, rec, pr, texto); anotarLead(d, want, x.from.id, x.from.username, rec, 'respondió la palabra clave'); }
+        if (btns.length) abrirFlujo(d, quien, rec, pr, texto);
+        if (registraLead(want, btns)) anotarLead(d, want, x.from.id, x.from.username, rec, `escribió "${String(x.message).slice(0, 60)}" (${rec.nombre || rec.id})`);
       }
     });
     if (!pr.ok) { console.log('Mensaje directo falló:', falla(pr)); continue; }
