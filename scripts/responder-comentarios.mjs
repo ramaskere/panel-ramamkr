@@ -1,6 +1,7 @@
 // Responde comentarios y mensajes directos (incluidas respuestas a historias) con palabra clave y envía el recurso en un único mensaje privado (respuesta privada al comentario).
 // Lee recursos y el interruptor de datos.enc.json (cifrado con DATA_PASS). Con el interruptor apagado solo informa (modo prueba).
 // Los logs son públicos: solo cantidades, nunca nombres, IDs ni textos.
+import { parseBotones, rellenar, decidirBoton, huella } from './lib-bot.mjs';
 const { DATA_PASS, META_TOKEN, GITHUB_TOKEN, GITHUB_REPOSITORY } = process.env;
 for (const [k, v] of Object.entries({ DATA_PASS, META_TOKEN, GITHUB_TOKEN, GITHUB_REPOSITORY })) if (!v) throw new Error('Falta la variable ' + k);
 const MAX_ENVIOS = 15, DIA = 864e5;
@@ -79,29 +80,24 @@ if (!recursos.length) process.exit(0);
 const cuentas = (data.config?.cuentas?.lista || [process.env.IG_USERNAME || 'ramaruiz.ads']).map(x => String(x).toLowerCase());
 const cuentaDe = r => String(r.cuenta || cuentas[0]).toLowerCase();
 
-// Precios por encargue desde el CRM (vista pública de solo lectura). Si el recurso tiene "precios" (un grupo, ej. PlayStation),
-// los precios activos de ese grupo van donde diga {precios} en el mensaje, o al final del mensaje si no está.
-// Sin acceso o sin precios, se manda el mensaje sin la línea de precios: nunca un precio inventado.
-const preciosCache = {};
-async function precios(grupo) {
-  const { SUPABASE_URL, SUPABASE_ANON_KEY } = process.env;
-  if (!grupo || !SUPABASE_URL || !SUPABASE_ANON_KEY) return '';
-  if (grupo in preciosCache) return preciosCache[grupo];
-  try {
-    const q = new URLSearchParams({ select: 'producto,precio_usd', grupo: 'ilike.' + grupo, order: 'orden.asc,producto.asc' });
-    const r = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/precios_encargue_publicos?${q}`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY } });
-    const rows = r.ok ? await r.json() : [];
-    if (!r.ok) console.log('Precios: sin acceso, error', r.status);
-    preciosCache[grupo] = rows.map(x => `▪️ ${x.producto}: USD ${Number(x.precio_usd).toLocaleString('es-AR', { maximumFractionDigits: 2 })}`).join('\n');
-  } catch { console.log('Precios: sin conexión'); preciosCache[grupo] = ''; }
-  return preciosCache[grupo];
-}
+// Precios por encargue desde el CRM (vista pública de solo lectura), se leen una vez por corrida.
+// {precios} = lista del grupo del recurso (campo "precios"); {precio:Producto} = un precio. Nunca se inventa un precio.
+let preciosRows = [];
 if (process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY) {
-  const r = await fetch(`${process.env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/precios_encargue_publicos?select=grupo`, { headers: { apikey: process.env.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + process.env.SUPABASE_ANON_KEY } }).catch(() => null);
-  const rows = r && r.ok ? await r.json() : null;
-  console.log(rows ? `Precios del CRM en total: ${rows.length} en ${new Set(rows.map(x => x.grupo)).size} grupos` : `Precios del CRM: sin acceso (${r ? r.status : 'sin conexión'})`);
+  const k = process.env.SUPABASE_ANON_KEY;
+  const r = await fetch(`${process.env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/precios_encargue_publicos?select=grupo,producto,precio_usd&order=orden.asc,producto.asc`, { headers: { apikey: k, Authorization: 'Bearer ' + k } }).catch(() => null);
+  preciosRows = r && r.ok ? await r.json() : [];
+  console.log(r && r.ok ? `Precios del CRM: ${preciosRows.length} en ${new Set(preciosRows.map(x => x.grupo)).size} grupos` : `Precios del CRM: sin acceso (${r ? r.status : 'sin conexión'})`);
 }
-for (const grupo of new Set(recursos.map(r => String(r.precios || '').trim()).filter(Boolean))) { const p = await precios(grupo); console.log(`Precios del CRM para un grupo: ${p ? p.split('\n').length : 0}`); }
+const fechaArt = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+// Lead en el panel para quien entra a un flujo con botones (solo recursos con botones: no cambia nada de los demás).
+function anotarLead(d, cuenta, igsid, user, rec, nota) {
+  const id = 'bot-' + huella(cuenta + ':' + igsid);
+  const prev = (d.leads ||= {})[id] || {};
+  const u = user ? '@' + String(user).replace(/^@/, '') : prev.usuario || '';
+  d.leads[id] = { ...prev, cuenta, nombre: prev.nombre || u || 'Contacto de Instagram', usuario: u, fecha: prev.fecha || fechaArt(), origen: prev.origen || 'rec:' + rec.id,
+    etapa: prev.etapa || 'nuevo', notas: [prev.notas, `${fechaArt()} bot: ${nota}`].filter(Boolean).join('\n'), creado: prev.creado || Date.now() };
+}
 
 async function procesar(want) {
 const auto = autoFor(want);
@@ -113,22 +109,27 @@ const page = pages.find(p => (p.instagram_business_account?.username || '').toLo
 if (!page) { console.log('No encontré la página vinculada a esta cuenta.'); return; }
 const tk = page.access_token || META_TOKEN, ig = page.instagram_business_account.id;
 const own0 = new Set([ig, page.id]);
-async function enviar(recipient, text) {
-  const body = { recipient: JSON.stringify(recipient), message: JSON.stringify({ text }) };
-  let r = await g(`${page.id}/messages`, 'POST', body, tk);
-  if (!r.ok) r = await g(`${ig}/messages`, 'POST', body);
+async function enviar(recipient, text, botones = []) {
+  const qr = botones.map((b, i) => ({ content_type: 'text', title: b.titulo, payload: 'b' + i }));
+  const intento = async message => {
+    const body = { recipient: JSON.stringify(recipient), message: JSON.stringify(message) };
+    let r = await g(`${page.id}/messages`, 'POST', body, tk);
+    if (!r.ok) r = await g(`${ig}/messages`, 'POST', body);
+    return r;
+  };
+  let r = await intento(qr.length ? { text, quick_replies: qr } : { text });
+  if (!r.ok && qr.length) { console.log('Botones rechazados, se manda sin botones:', falla(r)); r = await intento({ text }); }
   return r;
 }
 // Un campo con varias líneas se interpreta como variantes: se elige una al azar.
 const elegir = t => { const l = String(t || '').split('\n').map(x => x.trim()).filter(Boolean); return l.length ? l[Math.floor(Math.random() * l.length)] : ''; };
-async function mensaje(rec) {
-  let dm = String(rec.dm || '');
-  if (rec.precios) {
-    const p = await precios(String(rec.precios).trim());
-    dm = dm.includes('{precios}') ? dm.replace('{precios}', p).replace(/\n{3,}/g, '\n\n').trim() : [dm, p].filter(Boolean).join('\n\n');
-  } else dm = dm.replace('{precios}', '').trim();
-  return [elegir(rec.saludos), dm, rec.pregunta].filter(Boolean).join('\n\n');
+// Mensaje del recurso: saludo (variable) + mensaje con precios + pregunta. null si falta un precio pedido.
+function mensaje(rec) {
+  const dm = rellenar(rec.dm, preciosRows, String(rec.precios || '').trim());
+  return dm === null ? null : [elegir(rec.saludos), dm, rec.pregunta].filter(Boolean).join('\n\n');
 }
+// Abre (o reabre) el flujo de botones de una persona después de mandarle el recurso.
+const abrirFlujo = (d, quien, rec, pr, texto) => { (d.contactos ||= {})[quien] = { recurso: rec.id, ts: Date.now(), ultimoBot: { id: pr.j.message_id || '', huella: huella(texto) }, tocados: [] }; };
 const falla = r => `error ${r.status} (código ${r.j.error?.code}/${r.j.error?.error_subcode || '-'}): ${r.j.error?.message}`;
 
 /* 1. Comentarios nuevos con palabra clave */
@@ -146,8 +147,10 @@ for (const m of media) {
     if (!auto) continue;
     if (/\[LINK\]/i.test(rec.dm)) { bloqueados++; continue; }
     if (enviados >= MAX_ENVIOS) continue;
-    const primero = await mensaje(rec); // un solo mensaje: saludo (variable), recurso y, si hay, la pregunta al final
-    const pr = await enviar({ comment_id: x.id }, primero);
+    const primero = mensaje(rec); // un solo mensaje: saludo (variable), recurso y, si hay, la pregunta al final
+    if (primero === null) { console.log('Falta un precio en el CRM: no se manda.'); continue; }
+    const btns = parseBotones(rec.botones);
+    const pr = await enviar({ comment_id: x.id }, primero, btns);
     if (!pr.ok) {
       console.log('Respuesta privada falló:', falla(pr));
       await mutate(d => { (d.atendidos ||= {})[x.id] = { recurso: rec.id, estado: 'error', ts: Date.now() }; });
@@ -159,6 +162,7 @@ for (const m of media) {
     await mutate(d => {
       (d.atendidos ||= {})[x.id] = { recurso: rec.id, estado: 'entregado', sid, user: x.username || '', ts: Date.now() };
       const r = d.recursos[rec.id]; r.comentarios = (r.comentarios || 0) + 1; r.enviados = (r.enviados || 0) + 1;
+      if (btns.length && sid) { abrirFlujo(d, want + ':' + sid, rec, pr, primero); anotarLead(d, want, sid, x.username, rec, 'comentó la palabra clave'); }
     });
     enviados++;
   }
@@ -172,9 +176,44 @@ const conv = await g(`${page.id}/conversations`, 'GET', { platform: 'instagram',
 if (!conv.ok) { console.log('Mensajes directos: sin acceso,', falla(conv)); return; }
 const dmAt = data.atendidosDm || {};
 let dmLeidos = 0, dmCoinciden = 0, dmEnviados = 0;
+let btnEnviados = 0, pausados = 0;
+const esPropio = x => own0.has(x.from?.id) || (x.from?.username || '').toLowerCase() === want;
 for (const cv of conv.j.data || []) {
   const msgs = cv.messages?.data || []; // del más nuevo al más viejo
-  const corte = msgs.findIndex(x => own0.has(x.from?.id) || (x.from?.username || '').toLowerCase() === want);
+  // Flujo de botones abierto con esta persona: responder el botón que tocó, una sola vez por botón; pausa si contestaste a mano.
+  const otro = msgs.find(x => !esPropio(x))?.from;
+  const qn = otro?.id ? want + ':' + otro.id : '';
+  const est = qn && (data.contactos || {})[qn];
+  const recF = est && recs.find(r => r.id === est.recurso);
+  if (recF) {
+    const botones = parseBotones(recF.botones);
+    const dec = decidirBoton({ estado: est, msgs, esPropio, botones, ahora: Date.now(), atendidos: dmAt, DIA });
+    if (dec.accion === 'pausar') { pausados++; await mutate(d => { if (d.contactos?.[qn]) d.contactos[qn].pausado = true; }); continue; }
+    if (dec.accion === 'responder') {
+      dmCoinciden++;
+      if (!auto || enviados + dmEnviados + btnEnviados >= MAX_ENVIOS) continue;
+      const texto = rellenar(dec.boton.respuesta, preciosRows, String(recF.precios || '').trim(), false);
+      if (texto === null) {
+        console.log('Falta un precio en el CRM para un botón: queda para responder a mano.');
+        await mutate(d => { (d.atendidosDm ||= {})[dec.msg.id] = { recurso: recF.id, estado: 'sin-precio', ts: Date.now() }; });
+        continue;
+      }
+      const resto = botones.filter(b => b.titulo !== dec.boton.titulo && !(est.tocados || []).includes(b.titulo));
+      const pr = await enviar({ id: otro.id }, texto, resto);
+      await mutate(d => {
+        (d.atendidosDm ||= {})[dec.msg.id] = { recurso: recF.id, estado: pr.ok ? 'entregado' : 'error', boton: dec.boton.titulo, ts: Date.now() };
+        if (!pr.ok) return;
+        const c = (d.contactos ||= {})[qn] || {};
+        d.contactos[qn] = { ...c, ts: Date.now(), ultimoBot: { id: pr.j.message_id || '', huella: huella(texto) }, tocados: [...(c.tocados || []), dec.boton.titulo] };
+        anotarLead(d, want, otro.id, otro.username, recF, 'tocó ' + dec.boton.titulo);
+        const r = d.recursos[recF.id]; if (r) r.botones_tocados = (r.botones_tocados || 0) + 1;
+      });
+      if (!pr.ok) { console.log('Respuesta de botón falló:', falla(pr)); continue; }
+      btnEnviados++;
+      continue;
+    }
+  }
+  const corte = msgs.findIndex(esPropio);
   const entrantes = corte === -1 ? msgs : msgs.slice(0, corte);
   for (const x of entrantes) {
     dmLeidos++;
@@ -186,18 +225,23 @@ for (const cv of conv.j.data || []) {
     const quien = want + ':' + x.from?.id;
     if (Date.now() - ((data.dmPersonas || {})[quien] || 0) < DIA) break; // una respuesta por persona cada 24 h
     if (!auto || /\[LINK\]/i.test(rec.dm) || enviados + dmEnviados >= MAX_ENVIOS) continue;
-    const texto = await mensaje(rec);
-    const pr = await enviar({ id: x.from.id }, texto);
+    const texto = mensaje(rec);
+    if (texto === null) { console.log('Falta un precio en el CRM: no se manda.'); continue; }
+    const btns = parseBotones(rec.botones);
+    const pr = await enviar({ id: x.from.id }, texto, btns);
     await mutate(d => {
       (d.atendidosDm ||= {})[x.id] = { recurso: rec.id, estado: pr.ok ? 'entregado' : 'error', ts: Date.now() };
-      if (pr.ok) { (d.dmPersonas ||= {})[quien] = Date.now(); const r = d.recursos[rec.id]; r.enviados = (r.enviados || 0) + 1; r.dms = (r.dms || 0) + 1; }
+      if (pr.ok) {
+        (d.dmPersonas ||= {})[quien] = Date.now(); const r = d.recursos[rec.id]; r.enviados = (r.enviados || 0) + 1; r.dms = (r.dms || 0) + 1;
+        if (btns.length) { abrirFlujo(d, quien, rec, pr, texto); anotarLead(d, want, x.from.id, x.from.username, rec, 'respondió la palabra clave'); }
+      }
     });
     if (!pr.ok) { console.log('Mensaje directo falló:', falla(pr)); continue; }
     dmEnviados++;
     break; // una respuesta por conversación
   }
 }
-console.log(`Mensajes directos leídos: ${dmLeidos} | con palabra clave: ${dmCoinciden} | respuestas enviadas: ${dmEnviados}`);
+console.log(`Mensajes directos leídos: ${dmLeidos} | con palabra clave o botón: ${dmCoinciden} | respuestas enviadas: ${dmEnviados} | botones respondidos: ${btnEnviados}${pausados ? ' | flujos pausados por respuesta manual: ' + pausados : ''}`);
 }
 let n = 0;
 for (const c of cuentas) { console.log(`Cuenta ${++n} de ${cuentas.length}`); await procesar(c).catch(e => console.log('Error:', e.message)); }
