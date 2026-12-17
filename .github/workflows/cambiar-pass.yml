@@ -1,0 +1,26 @@
+name: Cambiar contraseña de datos
+# Recifra datos.enc.json con el secreto NEW_DATA_PASS. Después: poner ese valor en DATA_PASS y borrar NEW_DATA_PASS.
+on:
+  workflow_dispatch:
+    inputs:
+      confirmar:
+        description: 'Escribí CAMBIAR para confirmar'
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: datos
+jobs:
+  cambiar:
+    runs-on: ubuntu-latest
+    if: inputs.confirmar == 'CAMBIAR'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/cambiar-pass.mjs
+        env:
+          DATA_PASS: ${{ secrets.DATA_PASS }}
+          NEW_DATA_PASS: ${{ secrets.NEW_DATA_PASS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
