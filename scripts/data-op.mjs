@@ -1,11 +1,12 @@
 // Aplica operaciones a datos.enc.json usando el secreto DATA_PASS (la contraseña nunca pasa por el chat).
 // OPS es un JSON: [{t:'init'|'set'|'update'|'del', c:'recursos', id:'abc', d:{...}}]
+// del-prueba borra los leads de prueba (nombre exacto PRUEBA CLAUDE); id: 'prueba'.
 // init crea el documento solo si no existe. Las operaciones viajan en los inputs del workflow, que en un repo público son visibles: no incluir links privados ni datos de personas.
 const { DATA_PASS, GITHUB_TOKEN, GITHUB_REPOSITORY, OPS } = process.env;
 for (const [k, v] of Object.entries({ DATA_PASS, GITHUB_TOKEN, GITHUB_REPOSITORY, OPS })) if (!v) throw new Error('Falta la variable ' + k);
 const ops = JSON.parse(OPS);
 const COLS = ['posts', 'camps', 'leads', 'recursos', 'config'];
-for (const o of ops) if (!['init', 'set', 'update', 'del'].includes(o.t) || !COLS.includes(o.c) || !/^[\w.:-]{1,100}$/.test(o.id || '')) throw new Error('Operación no válida: ' + JSON.stringify({ t: o.t, c: o.c, id: o.id }));
+for (const o of ops) if (!['init', 'set', 'update', 'del', 'del-prueba'].includes(o.t) || !COLS.includes(o.c) || !/^[\w.:-]{1,100}$/.test(o.id || '')) throw new Error('Operación no válida: ' + JSON.stringify({ t: o.t, c: o.c, id: o.id }));
 
 const GH = `https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/datos.enc.json`;
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -36,6 +37,7 @@ for (let intento = 0; intento < 3; intento++) {
     if (o.t === 'init') { if (!data[o.c][o.id]) { data[o.c][o.id] = o.d; hechas++; } }
     else if (o.t === 'set') { data[o.c][o.id] = o.d; hechas++; }
     else if (o.t === 'update') { data[o.c][o.id] = { ...(data[o.c][o.id] || {}), ...o.d }; hechas++; }
+    else if (o.t === 'del-prueba') { for (const [id, x] of Object.entries(data.leads || {})) if (x.nombre === 'PRUEBA CLAUDE') { delete data.leads[id]; hechas++; } }
     else { delete data[o.c][o.id]; hechas++; }
   }
   const body = { message: 'Actualiza datos (gestión)', content: Buffer.from(await encrypt(data, salt)).toString('base64'), ...(sha ? { sha } : {}) };
