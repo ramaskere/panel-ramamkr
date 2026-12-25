@@ -16,6 +16,11 @@
       "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-25-stock-iphone12/01.jpg",
       "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-25-stock-iphone12/02.jpg",
       "https://raw.githubusercontent.com/ramaskere/panel-ramamkr/main/posts/2026-12-25-stock-iphone12/03.jpg"
-    ]
+    ],
+    "parcial": {
+      "dia": "2026-12-25",
+      "n": 1,
+      "fallos": 0
+    }
   }
 }
