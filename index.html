@@ -27,7 +27,7 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.5; padding-inline: 16px; padding-block: 0 56px; }
-.tools { display: flex; align-items: center; gap: 10px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 #sync { font-size: 12px; color: var(--muted); }
 #cuenta-sel { background: var(--raise); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-weight: 600; max-width: 190px; }
 #sync.bad { color: var(--bad); }
@@ -139,6 +139,31 @@ select.stage { background: var(--raise); border: 1px solid var(--line); border-r
 .thumbs { display: flex; gap: 6px; overflow-x: auto; }
 .thumbs img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; flex: none; }
 .cap { white-space: pre-wrap; color: var(--muted); font-size: 13px; max-height: 220px; overflow-y: auto; }
+/* contenido: ideas, editor y análisis */
+.kanban { display: grid; grid-template-columns: repeat(6, minmax(158px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+.kcol { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 220px; min-width: 0; }
+.kcol.sobre { border-color: var(--accent); }
+.kcol-h { display: flex; justify-content: space-between; font-weight: 700; font-size: 13px; } .kcol-h span { color: var(--muted); }
+.idea { text-align: left; background: var(--raise); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; cursor: grab; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.idea:hover { border-color: var(--accent); }
+.idea-meta { display: flex; flex-wrap: wrap; gap: 4px; } .idea .pill { font-size: 11px; background-color: var(--bg); } .idea .pill.error { color: var(--bad); }
+.modal.wide { max-width: 640px; }
+.prog { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; } .prog > .pill, .prog > .primary { align-self: flex-start; }
+.thumbs video { height: 150px; border-radius: 8px; flex: none; }
+.chk.bad { color: var(--bad); } .chk.warn { color: var(--warn); } .chk.ok { color: var(--good); }
+.chips .sep { width: 1px; background: var(--line); margin: 0 4px; }
+.up { color: var(--good); } .down { color: var(--bad); }
+.graf { position: relative; height: 180px; cursor: crosshair; } .graf svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.graf path { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; } .graf .eje { stroke: var(--line); vector-effect: non-scaling-stroke; }
+.graf .cruz { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--muted); pointer-events: none; }
+.graf .tip { position: absolute; top: 4px; background: var(--raise); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap; pointer-events: none; }
+.graf [hidden] { display: none; }
+.graf-x { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+table.heat th[scope] { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--fg); } table.heat .sub { font-weight: 400; color: var(--muted); font-size: 11px; }
+table.heat td[style] { background: color-mix(in srgb, var(--accent) var(--p), transparent); font-variant-numeric: tabular-nums; } table.heat td[style] .sub { color: inherit; opacity: .8; }
+.concl { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+.rep { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .rep > div { min-width: 0; overflow-wrap: anywhere; } .rep .ghost { flex: none; }
+.orden { background: none; border: 0; padding: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; } .orden:hover, .orden[aria-pressed="true"] { color: var(--fg); }
 @media (max-width: 700px) { .cal-day { min-height: 56px; padding: 4px; } .cal-chip span, .cal-chip b { display: none; } .cal-chip { padding: 0; height: 8px; } .cal-dow { padding: 6px 2px; font-size: 10px; text-align: center; letter-spacing: 0; } }
 @media (max-width: 520px) { .fields { grid-template-columns: 1fr; } .frow { grid-template-columns: 70px 1fr 90px; gap: 8px; } }
 @media (prefers-reduced-motion: no-preference) { .fill { transition: width .3s; } }
@@ -157,12 +182,13 @@ select.stage { background: var(--raise); border: 1px solid var(--line); border-r
 </div>
 <div id="modal-root"></div>
 
+<script src="contenido.js?v=1"></script>
 <script>
 const STAGES = [['nuevo','Nuevo'],['contactado','Contactado'],['agendado','Agendado'],['venta','Venta'],['perdido','Perdido']];
 const STAGE_LABEL = Object.fromEntries(STAGES);
-const TABS = [['resumen','Resumen','+ Nuevo lead','leads'],['calendario','Calendario','+ Nuevo lead','leads'],['leads','Leads','+ Nuevo lead','leads'],['organico','Orgánico','+ Nuevo contenido','posts'],['campanas','Campañas','+ Nueva campaña','camps'],['recursos','Recursos','+ Nuevo recurso','recursos']];
-const COLL = { leads:'leads', posts:'posts', camps:'camps', recursos:'recursos', config:'config' };
-const S = { posts: [], camps: [], leads: [], recursos: [], config: [] };
+const TABS = [['resumen','Resumen','+ Nuevo lead','leads'],['ideas','Ideas','+ Nueva idea','ideas'],['calendario','Calendario','+ Nueva idea','ideas'],['leads','Leads','+ Nuevo lead','leads'],['organico','Orgánico','+ Nuevo contenido','posts'],['campanas','Campañas','+ Nueva campaña','camps'],['recursos','Recursos','+ Nuevo recurso','recursos']];
+const COLL = { leads:'leads', posts:'posts', camps:'camps', recursos:'recursos', config:'config', ideas:'ideas' };
+const S = { posts: [], camps: [], leads: [], recursos: [], config: [], ideas: [], metricas: [] };
 let LISTA = [], cuentaSel = 'todas';
 try { cuentaSel = localStorage.getItem('panel-cuenta') || 'todas'; } catch (e) {}
 const cuentaDe = x => String((x && x.cuenta) || LISTA[0] || '').toLowerCase();
@@ -267,16 +293,6 @@ function viewLeads() {
 }
 const stageSelect = l => `<select class="stage" data-stage="${l.id}" aria-label="Etapa de ${esc(l.nombre)}">${STAGES.map(([k, v]) => `<option value="${k}" ${l.etapa === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
 
-function viewOrganico() {
-  if (!S.posts.length) return `<div class="empty"><h3>Sin contenido cargado</h3><p>Registra cada Reel, Story, carrusel o post con sus números. Al crear un lead puedes elegir de cuál vino y aquí verás cuántos leads, agendas y ventas generó.</p><button class="primary" data-new="posts">+ Nuevo contenido</button></div>`;
-  const rows = [...S.posts].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')).map(p => {
-    const s = byOrigin('post:' + p.id), inter = n0(p.likes) + n0(p.comentarios) + n0(p.guardados) + n0(p.compartidos);
-    return `<tr class="click" data-edit="posts:${p.id}"><td class="dim">${dateLabel(p.fecha)}</td><td class="title">${esc(p.titulo || 'Sin título')}<div class="sub">${esc(p.formato || '')}</div></td><td class="r">${int(p.alcance)}</td><td class="r">${int(inter)}<div class="sub">${pct(ratio(inter, n0(p.alcance)))}</div></td><td class="r"><b>${s.leads}</b></td><td class="r">${s.agendas}</td><td class="r">${s.ventas}</td><td class="r">${money(s.ingresos)}</td></tr>`;
-  });
-  const tot = stats(S.leads.filter(l => (l.origen || '').startsWith('post:')));
-  return `<section class="sec"><div class="sec-head"><h2>Contenido orgánico</h2><span class="hint">${S.posts.length} piezas · ${tot.leads} leads · ${tot.ventas} ventas · ${money(tot.ingresos)}</span></div>${table([['Fecha'], ['Contenido'], ['Alcance', 'r'], ['Interacción', 'r'], ['Leads', 'r'], ['Agendas', 'r'], ['Ventas', 'r'], ['Ingresos', 'r']], rows)}</section>`;
-}
-
 function viewCampanas() {
   if (!S.camps.length) return `<div class="empty"><h3>Sin campañas cargadas</h3><p>Registra cada campaña con su gasto, impresiones y clics. Al crear un lead puedes asignarle la campaña y se calculan costo por lead, costo por venta y ROAS.</p><button class="primary" data-new="camps">+ Nueva campaña</button></div>`;
   const rows = [...S.camps].sort((a, b) => (b.inicio || '').localeCompare(a.inicio || '')).map(c => {
@@ -311,7 +327,7 @@ function calItems() {
     if (!okCuenta(c)) continue;
     const d = new Date(c.fecha); if (isNaN(d)) continue;
     if (c.estado === 'publicado' && postDias.has(diaDe(d))) continue; // ya aparece desde Instagram
-    items.push({ date: d, hora: true, estado: c.estado || 'pendiente', titulo: (c.caption || '').split('\n')[0].slice(0, 70), cola: c, cuenta: cuentaDe(c) });
+    items.push({ date: d, hora: true, estado: c.estado || 'pendiente', titulo: (c.caption || '').split('\n')[0].slice(0, 70) || (c.tipo === 'historia' ? 'Historia' : 'Sin texto'), cola: c, cuenta: cuentaDe(c) });
   }
   for (const p of S.posts) if (p.fecha) items.push({ date: new Date(p.fecha + 'T12:00:00'), hora: false, estado: 'publicado', titulo: p.titulo || 'Sin título', post: p, cuenta: cuentaDe(p) });
   const y = calMonth.getFullYear(), m = calMonth.getMonth(), desde = new Date(y, m, 1), hasta = new Date(y, m + 1, 0, 23, 59, 59);
@@ -331,26 +347,30 @@ function viewCalendario() {
   let cells = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(d => `<div class="cal-dow">${d}</div>`).join('');
   for (let i = 0; i < offset; i++) cells += '<div class="cal-day off"></div>';
   for (let d = 1; d <= dias; d++) cells += `<div class="cal-day${hoy.getFullYear() === y && hoy.getMonth() === m && hoy.getDate() === d ? ' today' : ''}"><span class="cal-n">${d}</span>${(porDia[d] || []).map(chip).join('')}</div>`;
-  const rows = calList.map((it, i) => `<tr class="click" data-cal="${i}"><td class="dim">${it.date.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' })}${it.hora ? ' · ' + esc(hora(it)) : ''}</td><td class="title">${esc(it.titulo)}<div class="sub">${it.cola ? (it.cola.imagenes || []).length + ' imágenes' : it.rotacion ? it.rotacion.imagenes.length + ' historias' : esc(it.post.formato || '')}${LISTA.length > 1 ? ' · @' + esc(it.cuenta) : ''}</div></td><td><span class="pill ${esc(it.estado)}">${esc(ESTADO_COLA[it.estado] || it.estado)}</span></td></tr>`);
+  const rows = calList.map((it, i) => `<tr class="click" data-cal="${i}"><td class="dim">${it.date.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' })}${it.hora ? ' · ' + esc(hora(it)) : ''}</td><td class="title">${esc(it.titulo)}<div class="sub">${it.cola ? (it.cola.video ? 'Video' : imgsDe(it.cola) === 1 ? '1 imagen' : imgsDe(it.cola) + ' imágenes') : it.rotacion ? it.rotacion.imagenes.length + ' historias' : esc(it.post.formato || '')}${LISTA.length > 1 ? ' · @' + esc(it.cuenta) : ''}</div></td><td><span class="pill ${esc(it.estado)}">${esc(ESTADO_COLA[it.estado] || it.estado)}</span></td></tr>`);
   const prog = calList.filter(it => it.estado === 'pendiente').length;
   return `<section class="sec"><div class="cal-head"><button class="ghost" data-calnav="-1" aria-label="Mes anterior">←</button><h2>${calMonth.toLocaleDateString('es', { month: 'long', year: 'numeric' })}</h2><button class="ghost" data-calnav="1" aria-label="Mes siguiente">→</button><button class="ghost" data-calnav="0">Hoy</button><span class="hint">${prog} programados este mes</span></div>
     <div class="cal-grid">${cells}</div></section>
-    <section class="sec"><div class="sec-head"><h2>Lista del mes</h2><span class="hint">Para cambiar o cancelar un post programado, pídeselo a Claude antes de su hora.</span></div>${table([['Fecha'], ['Contenido'], ['Estado']], rows, 'No hay publicaciones este mes.')}</section>`;
+    <section class="sec"><div class="sec-head"><h2>Lista del mes</h2><span class="hint">Tocá un post programado para cambiarlo o cancelarlo.</span></div>${table([['Fecha'], ['Contenido'], ['Estado']], rows, 'No hay publicaciones este mes.')}</section>`;
 }
+const imgsDe = c => (c.imagenes || []).length;
 function openCal(i) {
   const it = calList[i]; if (!it) return;
   const c = it.cola, rot = it.rotacion;
   const imgs = c ? (c.imagenes || []).slice(0, 5) : rot ? (rot.imagenes || []).slice(0, 5) : [];
-  const totalImgs = c ? c.imagenes.length : imgs.length;
+  const totalImgs = c ? imgsDe(c) : imgs.length;
   const link = c ? c.link : (it.post?.url || '');
   $('#modal-root').innerHTML = `<div class="overlay" id="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="Detalle de la publicación">
     <h3>${esc(it.titulo)}</h3>
     <div class="actions"><span class="pill ${esc(it.estado)}">${esc(ESTADO_COLA[it.estado] || it.estado)}</span><span class="hint">${LISTA.length > 1 ? '@' + esc(it.cuenta) + ' · ' : ''}${it.date.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}${it.hora ? ' · ' + it.date.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }) : ''}</span></div>
     ${imgs.length ? `<div class="thumbs">${imgs.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div><span class="hint">${totalImgs} imagen${totalImgs === 1 ? '' : 'es'}</span>` : ''}
-    ${c ? `<div class="cap">${esc(c.caption)}</div>` : rot ? `<div class="hint">Estas ${rot.imagenes.length} historias se repiten todos los días a las ${esc(rot.hora || '08:00')}.</div>` : `<div class="hint">${esc(it.post.formato || '')} publicado en Instagram${it.post.alcance ? ' · alcance ' + int(it.post.alcance) : ''}</div>`}
+    ${c?.video ? `<div class="thumbs"><video src="${esc(c.video)}" controls muted preload="metadata"></video></div>` : ''}
+    ${c ? (c.estado === 'pendiente' ? '' : `<div class="cap">${esc(c.caption)}</div>`) : rot ? `<div class="hint">Estas ${rot.imagenes.length} historias se repiten todos los días a las ${esc(rot.hora || '08:00')}.</div>` : `<div class="hint">${esc(it.post.formato || '')} publicado en Instagram${it.post.alcance ? ' · alcance ' + int(it.post.alcance) : ''}</div>`}
     ${c?.error ? `<div class="err">${esc(c.error)}</div>` : ''}
     ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">Ver en Instagram</a>` : ''}
+    ${accionesPieza(c)}
     <div class="actions"><button class="ghost" type="button" id="cal-close">Cerrar</button></div></div></div>`;
+  conectarPieza(c);
   $('#cal-close').onclick = () => { $('#modal-root').innerHTML = ''; };
   $('#overlay').addEventListener('mousedown', e => { if (e.target.id === 'overlay') $('#modal-root').innerHTML = ''; });
 }
@@ -384,7 +404,7 @@ function viewRecursos() {
   });
   return `<section class="sec">${head}<span class="hint">Cuando alguien comenta la palabra clave, recibe el texto del recurso por mensaje directo. Para que un lead cuente en un recurso, elígelo en "De dónde vino" al cargarlo. Con las respuestas automáticas apagadas no se envía nada. El envío automático se conecta cuando terminemos las pruebas con Instagram.</span>${table([['Recurso'], ['Se activa en'], ['Estado'], ['Leads', 'r'], ['Agendas', 'r'], ['Ventas', 'r'], ['Ingresos', 'r']], rows)}</section>`;
 }
-const VIEWS = { calendario: viewCalendario, recursos: viewRecursos, resumen: viewResumen, leads: viewLeads, organico: viewOrganico, campanas: viewCampanas };
+const VIEWS = { ideas: viewIdeas, calendario: viewCalendario, recursos: viewRecursos, resumen: viewResumen, leads: viewLeads, organico: viewOrganico, campanas: viewCampanas };
 
 function render() {
   $('#tabs').innerHTML = TABS.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('');
@@ -516,6 +536,7 @@ document.addEventListener('click', async e => {
     if (t.dataset.tab) { tab = t.dataset.tab; try { localStorage.setItem('panel-tab', tab); } catch (x) {} render(); }
     else if (t.dataset.cal !== undefined) openCal(+t.dataset.cal);
     else if (t.dataset.calnav !== undefined) { const n = +t.dataset.calnav, d = new Date(); calMonth = n === 0 ? new Date(d.getFullYear(), d.getMonth(), 1) : new Date(calMonth.getFullYear(), calMonth.getMonth() + n, 1); render(); }
+    else if (t.dataset.new === 'ideas') openIdea(null);
     else if (t.dataset.new) openForm(t.dataset.new);
     else if (t.dataset.edit) { const [k, id] = t.dataset.edit.split(':'); openForm(k, id); }
     else if (t.dataset.filter) { leadFilter = t.dataset.filter; render(); }
@@ -540,7 +561,7 @@ document.addEventListener('change', async e => {
   const patch = { etapa }; if (etapa === 'agendado' || etapa === 'venta') patch.agendado = true;
   try { await db.collection('leads').doc(l.id).update(patch); } catch (err) { dbError = err.message || err.code; render(); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modal-root').innerHTML = ''; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('#form button:disabled')) $('#modal-root').innerHTML = ''; });
 
 /* ---------- almacenamiento: archivo cifrado en el repo de GitHub ---------- */
 const GH = 'https://api.github.com/repos/';
@@ -582,7 +603,7 @@ function publish() {
   LISTA = ((remote.data.config || {}).cuentas || {}).lista || [];
   LISTA = LISTA.map(x => String(x).toLowerCase());
   if (cuentaSel !== 'todas' && !LISTA.includes(cuentaSel)) cuentaSel = 'todas';
-  for (const c of ['posts', 'camps', 'leads', 'recursos', 'config']) {
+  for (const c of ['posts', 'camps', 'leads', 'recursos', 'config', 'ideas', 'metricas']) {
     const todos = Object.entries(remote.data[c] || {}).map(([id, v]) => ({ id, ...v }));
     S[c] = c === 'config' ? todos : todos.filter(okCuenta);
   }
@@ -622,7 +643,7 @@ const dbShim = { collection: c => ({ doc: id => { id = id || newId(); return {
 /* ---------- arranque ---------- */
 async function init() {
   if (!cfg.pass) { needSetup = true; render(); return; }
-  needSetup = false; dbError = ''; setSync('Cargando…'); loadCola().then(() => { if (tab === 'calendario') render(); });
+  needSetup = false; dbError = ''; setSync('Cargando…'); loadCola().then(() => { if ((tab === 'calendario' || tab === 'ideas') && !document.querySelector('#form')) render(); });
   loadRotaciones().then(() => { if (tab === 'calendario') render(); });
   try { await load(); publish(); db = dbShim; setSync(cfg.token ? 'Sincronizado' : 'Solo lectura'); }
   catch (e) { needSetup = !!e.auth; dbError = e.message; setSync(e.auth ? '' : 'Sin conexión con GitHub', !e.auth); }
@@ -639,7 +660,7 @@ document.addEventListener('click', e => {
   else if (e.target.closest('#forget')) { cfg.pass = ''; cfg.token = ''; try { localStorage.removeItem(CFG_KEY); } catch (x) {} S.posts = S.camps = S.leads = []; remote.data = { posts: {}, camps: {}, leads: {} }; db = null; needSetup = true; render(); }
 });
 document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState !== 'visible' || !db || saving || unsaved.length || document.querySelector('#form') || needSetup) return;
+  if (document.visibilityState !== 'visible' || !db || saving || unsaved.length || document.querySelector('#overlay') || needSetup) return;
   try { await load(); publish(); await loadCola(); await loadRotaciones(); render(); } catch (e) {}
 });
 window.addEventListener('beforeunload', e => { if (unsaved.length) { e.preventDefault(); e.returnValue = ''; } });

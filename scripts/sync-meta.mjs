@@ -39,7 +39,7 @@ const num = v => Number(v) || 0;
 const day = iso => (iso || '').slice(0, 10);
 
 /* ---------- Instagram orgánico ---------- */
-async function organic(want) {
+async function organic(want, previo) {
   let ig;
   {
     let pages = await graphAll('me/accounts', { fields: 'name,instagram_business_account{id,username}' });
@@ -56,20 +56,63 @@ async function organic(want) {
   const media = await graphAll(`${ig}/media`, { fields: 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count', limit: '50' });
   console.log('Publicaciones encontradas:', media.length);
   const docs = {};
+  let sinDatos = 0;
   for (const m of media.slice(0, 60)) {
-    let reach = 0, saved = 0, shares = 0;
-    try {
-      const ins = await graph(`${m.id}/insights`, { metric: 'reach,saved,shares' });
-      const g = n => num(ins.data.find(x => x.name === n)?.values?.[0]?.value);
-      reach = g('reach'); saved = g('saved'); shares = g('shares');
-    } catch (e) { console.warn('Sin insights para', m.id, '-', e.message); }
-    const formato = m.media_product_type === 'REELS' ? 'Reel' : m.media_type === 'CAROUSEL_ALBUM' ? 'Carrusel' : 'Post';
+    const v = await insights(m.id, ['views,reach,saved,shares', 'reach,saved,shares']);
+    if (!v) sinDatos++;
+    const esReel = m.media_product_type === 'REELS';
+    const r = esReel ? await insights(m.id, ['ig_reels_avg_watch_time,reels_skip_rate', 'ig_reels_avg_watch_time']) : null;
+    const formato = esReel ? 'Reel' : m.media_type === 'CAROUSEL_ALBUM' ? 'Carrusel' : 'Post';
     docs['ig-' + m.id] = {
-      metrics: { alcance: reach, likes: num(m.like_count), comentarios: num(m.comments_count), guardados: saved, compartidos: shares },
+      metrics: {
+        likes: num(m.like_count), comentarios: num(m.comments_count), ts: m.timestamp,
+        ...(v ? { alcance: num(v.reach), guardados: num(v.saved), compartidos: num(v.shares) } : {}), // si Meta falla se conservan los números anteriores
+        ...(v && v.views !== undefined ? { vistas: num(v.views) } : {}),
+        ...(r && r.ig_reels_avg_watch_time !== undefined ? { segVistos: Math.round(num(r.ig_reels_avg_watch_time) / 100) / 10 } : {}), // Meta lo da en milisegundos
+        ...(r && r.reels_skip_rate !== undefined ? { salto: num(r.reels_skip_rate) / 100 } : {}) // Meta lo da de 0 a 100
+      },
       base: { fecha: day(m.timestamp), formato, titulo: (m.caption || 'Sin texto').split('\n')[0].slice(0, 90), url: m.permalink, meta: true, cuenta: want }
     };
   }
-  return docs;
+  if (sinDatos) console.warn('Publicaciones sin métricas:', sinDatos);
+  const metricas = await cuentaDiaria(ig, previo).catch(e => { console.warn('Sin métricas diarias de la cuenta:', e.message); return null; });
+  return { docs, metricas };
+}
+
+/* Métricas nuevas: vistas, retención de reels y evolución diaria de la cuenta.
+   Enfoque adaptado de Claudegram (MIT, ver TERCEROS.md). */
+async function insights(id, opciones) { // prueba cada combinación hasta que Meta acepte una
+  for (const metric of opciones) {
+    try { return Object.fromEntries((await graph(`${id}/insights`, { metric })).data.map(d => [d.name, d.values?.[0]?.value])); } catch {}
+  }
+  return null;
+}
+const DIAS_ATRAS = 28, DIAS_GUARDADOS = 400, ART = 3 * 3600e3; // Argentina es UTC-3 fijo
+async function cuentaDiaria(ig, previo = {}) {
+  const dias = { ...(previo.dias || {}) }, hoy = new Date(Date.now() - ART).toISOString().slice(0, 10);
+  const info = await graph(ig, { fields: 'followers_count' });
+  let fallos = 0;
+  for (let i = 1; i <= DIAS_ATRAS && fallos < 3; i++) {
+    const f = new Date(Date.parse(hoy) - i * 864e5).toISOString().slice(0, 10);
+    if (dias[f]?.alcance !== undefined && i > 3) continue; // los últimos 3 días se vuelven a pedir porque Meta los sigue ajustando
+    const since = (Date.parse(f) + ART) / 1000, rango = { period: 'day', metric_type: 'total_value', since, until: since + 86400 };
+    try {
+      const t = Object.fromEntries((await graph(`${ig}/insights`, { metric: 'reach,profile_views,website_clicks', ...rango })).data.map(d => [d.name, num(d.total_value?.value)]));
+      const d = { ...dias[f], alcance: num(t.reach), perfil: num(t.profile_views), clics: num(t.website_clicks) };
+      const v = await graph(`${ig}/insights`, { metric: 'views', breakdown: 'follow_type', ...rango }).catch(() => null);
+      const tv = v?.data?.[0]?.total_value;
+      if (tv) {
+        d.vistas = num(tv.value);
+        for (const r of tv.breakdowns?.[0]?.results || []) {
+          if (r.dimension_values?.[0] === 'FOLLOWER') d.vSeg = num(r.value);
+          if (r.dimension_values?.[0] === 'NON_FOLLOWER') d.vNoSeg = num(r.value);
+        }
+      }
+      dias[f] = d; fallos = 0;
+    } catch (e) { if (!fallos++) console.warn('Un día sin métricas de cuenta:', e.message); }
+  }
+  dias[hoy] = { ...dias[hoy], seguidores: num(info.followers_count) };
+  return { dias: Object.fromEntries(Object.entries(dias).sort().slice(-DIAS_GUARDADOS)), actualizado: Date.now() };
 }
 
 /* ---------- Meta Ads ---------- */
@@ -115,16 +158,17 @@ const { data: d0 } = await readData();
 const cuentas = (d0.config?.cuentas?.lista || [process.env.IG_USERNAME || 'ramaruiz.ads']).map(x => String(x).toLowerCase());
 const settle = p => p.then(value => ({ status: 'fulfilled', value }), reason => ({ status: 'rejected', reason }));
 const orgs = [];
-for (const c of cuentas) orgs.push(await settle(organic(c)));
+for (const c of cuentas) orgs.push(await settle(organic(c, d0.metricas?.[c])));
 const adv = await settle(ads());
 const todos = [...orgs, adv];
 todos.forEach((r, i) => { if (r.status === 'rejected') console.error((i < orgs.length ? `Orgánico (cuenta ${i + 1} de ${orgs.length})` : 'Ads') + ':', r.reason.message); });
 if (todos.every(r => r.status === 'rejected')) process.exit(1);
-const org = { value: Object.assign({}, ...orgs.filter(r => r.status === 'fulfilled').map(r => r.value)) };
+const org = { value: Object.assign({}, ...orgs.filter(r => r.status === 'fulfilled').map(r => r.value.docs)) };
 
 for (let intento = 0; intento < 3; intento++) {
   const { data, sha, salt } = await readData();
   upsert(data.posts, org.value);
+  orgs.forEach((r, i) => { if (r.value?.metricas) (data.metricas ||= {})[cuentas[i]] = { cuenta: cuentas[i], ...r.value.metricas }; });
   if (adv.status === 'fulfilled') upsert(data.camps, adv.value);
   const body = { message: 'Sincroniza métricas de Meta', content: Buffer.from(await encrypt(data, salt)).toString('base64'), ...(sha ? { sha } : {}) };
   const r = await gh(GH, { method: 'PUT', body: JSON.stringify(body) });

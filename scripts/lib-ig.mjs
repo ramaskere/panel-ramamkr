@@ -17,8 +17,8 @@ export async function igId(api, usuario) {
   if (!mine) throw new Error('No encontré @' + want + ' entre las cuentas visibles.');
   return mine.id;
 }
-async function ready(api, id) {
-  for (let i = 0; i < 30; i++) {
+async function ready(api, id, intentos = 30) {
+  for (let i = 0; i < intentos; i++) {
     const s = await api(id, 'GET', { fields: 'status_code' });
     if (s.status_code === 'FINISHED') return;
     if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error('Instagram no pudo procesar el contenido: ' + s.status_code);
@@ -44,12 +44,23 @@ export async function publish(api, urls, caption, cuenta) {
   const info = await api(pub.id, 'GET', { fields: 'permalink' }).catch(() => ({}));
   return info.permalink || '';
 }
-// Publica una historia: una sola imagen, sin caption ni carrusel.
-export async function publishStory(api, url, cuenta) {
-  if (!url) throw new Error('Falta la URL de la imagen.');
-  if (!url.startsWith('https://')) throw new Error('La URL debe empezar con https://');
+const VIDEO = /\.(mp4|mov)(\?|$)/i, ESPERA_VIDEO = 150; // hasta 10 minutos: Instagram tarda más en procesar videos
+// Publica un reel a partir de un video vertical.
+export async function publishReel(api, url, caption, cuenta) {
+  if (!url?.startsWith('https://')) throw new Error('Falta la URL https del video.');
   const ig = await igId(api, cuenta);
-  const creation = (await api(`${ig}/media`, 'POST', { image_url: url, media_type: 'STORIES' })).id;
-  await ready(api, creation);
+  const creation = (await api(`${ig}/media`, 'POST', { media_type: 'REELS', video_url: url, caption, share_to_feed: 'true' })).id;
+  await ready(api, creation, ESPERA_VIDEO);
+  const pub = await api(`${ig}/media_publish`, 'POST', { creation_id: creation });
+  const info = await api(pub.id, 'GET', { fields: 'permalink' }).catch(() => ({}));
+  return info.permalink || '';
+}
+// Publica una historia: una sola imagen o video, sin caption ni carrusel.
+export async function publishStory(api, url, cuenta) {
+  if (!url) throw new Error('Falta la URL de la historia.');
+  if (!url.startsWith('https://')) throw new Error('La URL debe empezar con https://');
+  const ig = await igId(api, cuenta), esVideo = VIDEO.test(url);
+  const creation = (await api(`${ig}/media`, 'POST', { [esVideo ? 'video_url' : 'image_url']: url, media_type: 'STORIES' })).id;
+  await ready(api, creation, esVideo ? ESPERA_VIDEO : undefined);
   await api(`${ig}/media_publish`, 'POST', { creation_id: creation });
 }
