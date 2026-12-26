@@ -76,6 +76,8 @@ async function organic(want, previo) {
   }
   if (sinDatos) console.warn('Publicaciones sin métricas:', sinDatos);
   const metricas = await cuentaDiaria(ig, previo).catch(e => { console.warn('Sin métricas diarias de la cuenta:', e.message); return null; });
+  const con = k => Object.values(docs).filter(d => d.metrics[k] !== undefined).length;
+  console.log(`Con vistas: ${con('vistas')}, con retención: ${con('segVistos')}, con salto: ${con('salto')}, días de cuenta: ${Object.values(metricas?.dias || {}).filter(d => d.alcance !== undefined).length}`);
   return { docs, metricas };
 }
 
