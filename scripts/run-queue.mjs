@@ -50,7 +50,7 @@ for (const { id } of due) {
   const fin = {};
   try {
     if (it.tipo === 'historia') { await publishStory(api, (it.imagenes || [])[0] || it.video, it.cuenta); fin.link = ''; } // sin cuenta: la principal
-    else if (it.tipo === 'reel') fin.link = await publishReel(api, it.video, it.caption, it.cuenta);
+    else if (it.tipo === 'reel') fin.link = await publishReel(api, it.video, it.caption, it.cuenta, it.portada);
     else fin.link = await publish(api, it.imagenes, it.caption, it.cuenta);
     fin.estado = 'publicado'; fin.publicado = new Date().toISOString();
     console.log('Publicado:', id, it.tipo === 'historia' ? '(historia)' : fin.link);

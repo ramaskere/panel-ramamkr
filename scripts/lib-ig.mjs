@@ -45,11 +45,11 @@ export async function publish(api, urls, caption, cuenta) {
   return info.permalink || '';
 }
 const VIDEO = /\.(mp4|mov)(\?|$)/i, ESPERA_VIDEO = 150; // hasta 10 minutos: Instagram tarda más en procesar videos
-// Publica un reel a partir de un video vertical.
-export async function publishReel(api, url, caption, cuenta) {
+// Publica un reel a partir de un video vertical. portada (opcional) = milisegundo del video que se usa como tapa.
+export async function publishReel(api, url, caption, cuenta, portada) {
   if (!url?.startsWith('https://')) throw new Error('Falta la URL https del video.');
   const ig = await igId(api, cuenta);
-  const creation = (await api(`${ig}/media`, 'POST', { media_type: 'REELS', video_url: url, caption, share_to_feed: 'true' })).id;
+  const creation = (await api(`${ig}/media`, 'POST', { media_type: 'REELS', video_url: url, caption, share_to_feed: 'true', ...(portada > 0 ? { thumb_offset: String(portada) } : {}) })).id;
   await ready(api, creation, ESPERA_VIDEO);
   const pub = await api(`${ig}/media_publish`, 'POST', { creation_id: creation });
   const info = await api(pub.id, 'GET', { fields: 'permalink' }).catch(() => ({}));
