@@ -66,3 +66,11 @@ jobs:
           ENCRYPTION_KEY: ${{ secrets.OR_ENCRYPTION_KEY }}
           META_GRAPH_API_VERSION: v25.0
           COMMENT_POLL_LOOKBACK_HOURS: "24"
+      - name: OpenReply en Vercel (reintentos y comentarios perdidos)
+        if: always()
+        continue-on-error: true
+        env:
+          CRON: ${{ secrets.OR_CRON_SECRET }}
+        run: |
+          [ -z "$CRON" ] && { echo "Sin OR_CRON_SECRET: no se llama"; exit 0; }
+          curl -sS -m 90 -o /dev/null -w "OpenReply: %{http_code}\n" -H "Authorization: Bearer $CRON" https://openreply-goapple.vercel.app/api/cron/tick
