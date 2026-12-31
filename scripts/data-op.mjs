@@ -36,7 +36,9 @@ for (let intento = 0; intento < 3; intento++) {
     data[o.c] ||= {};
     if (o.t === 'init') { if (!data[o.c][o.id]) { data[o.c][o.id] = o.d; hechas++; } }
     else if (o.t === 'set') { data[o.c][o.id] = o.d; hechas++; }
-    else if (o.t === 'update') { data[o.c][o.id] = { ...(data[o.c][o.id] || {}), ...o.d }; hechas++; }
+    else if (o.t === 'update') { const prev = data[o.c][o.id] || {};
+      // El interruptor del bot es un mapa por cuenta: se mezcla para no pisar las otras.
+      data[o.c][o.id] = { ...prev, ...o.d, ...(o.d.cuentas ? { cuentas: { ...(prev.cuentas || {}), ...o.d.cuentas } } : {}) }; hechas++; }
     else if (o.t === 'del-prueba') { for (const [id, x] of Object.entries(data.leads || {})) if (x.nombre === 'PRUEBA CLAUDE') { delete data.leads[id]; hechas++; } }
     else { delete data[o.c][o.id]; hechas++; }
   }
