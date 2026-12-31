@@ -166,6 +166,23 @@ table.heat td[style] { background: color-mix(in srgb, var(--accent) var(--p), tr
 .orden { background: none; border: 0; padding: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; } .orden:hover, .orden[aria-pressed="true"] { color: var(--fg); }
 @media (max-width: 700px) { .cal-day { min-height: 56px; padding: 4px; } .cal-chip span, .cal-chip b { display: none; } .cal-chip { padding: 0; height: 8px; } .cal-dow { padding: 6px 2px; font-size: 10px; text-align: center; letter-spacing: 0; } }
 @media (max-width: 520px) { .fields { grid-template-columns: 1fr; } .frow { grid-template-columns: 70px 1fr 90px; gap: 8px; } }
+/* negocio */
+.neg { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.neg .kpi b { font-size: 21px; overflow-wrap: anywhere; }
+.neg table { min-width: 0; }
+.hero { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.hero .big { font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; } .hero .sub { font-size: 18px; }
+.hero .track { height: 14px; background: var(--raise); border-radius: 7px; overflow: hidden; } .hero .fill { height: 100%; background: var(--accent); }
+.hero .row { display: flex; gap: 6px 28px; flex-wrap: wrap; }
+.todo { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.todo > div { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; padding: 9px 16px; border-bottom: 1px solid var(--line); }
+.todo > div.par { grid-template-columns: 1fr auto; } .todo > div:last-child { border: 0; }
+.todo b { font-size: 20px; text-align: right; } .urg b { color: var(--bad); } .med b { color: var(--warn); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.card h3 { font-size: 14px; } .card svg { width: 100%; height: auto; display: block; }
+.card svg text { fill: var(--muted); font-size: 11px; } .card svg text.v { fill: var(--fg); font-weight: 700; } .card .m { fill: var(--accent); }
+.hb { display: grid; grid-template-columns: 110px 1fr 56px; gap: 10px; align-items: center; font-size: 13px; }
+.hb i { display: block; height: 16px; background: var(--accent); border-radius: 0 4px 4px 0; } .hb span:last-child { text-align: right; color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) { .fill { transition: width .3s; } }
 </style>
 </head>
@@ -183,10 +200,11 @@ table.heat td[style] { background: color-mix(in srgb, var(--accent) var(--p), tr
 <div id="modal-root"></div>
 
 <script src="contenido.js?v=1"></script>
+<script src="negocio.js?v=1"></script>
 <script>
 const STAGES = [['nuevo','Nuevo'],['contactado','Contactado'],['agendado','Agendado'],['venta','Venta'],['perdido','Perdido']];
 const STAGE_LABEL = Object.fromEntries(STAGES);
-const TABS = [['resumen','Resumen','+ Nuevo lead','leads'],['ideas','Ideas','+ Nueva idea','ideas'],['calendario','Calendario','+ Nueva idea','ideas'],['leads','Leads','+ Nuevo lead','leads'],['organico','Orgánico','+ Nuevo contenido','posts'],['campanas','Campañas','+ Nueva campaña','camps'],['recursos','Recursos','+ Nuevo recurso','recursos']];
+const TABS = [['negocio','Negocio','+ Nuevo lead','leads'],['resumen','Resumen','+ Nuevo lead','leads'],['ideas','Ideas','+ Nueva idea','ideas'],['calendario','Calendario','+ Nueva idea','ideas'],['leads','Leads','+ Nuevo lead','leads'],['organico','Orgánico','+ Nuevo contenido','posts'],['campanas','Campañas','+ Nueva campaña','camps'],['recursos','Recursos','+ Nuevo recurso','recursos']];
 const COLL = { leads:'leads', posts:'posts', camps:'camps', recursos:'recursos', config:'config', ideas:'ideas' };
 const S = { posts: [], camps: [], leads: [], recursos: [], config: [], ideas: [], metricas: [] };
 let LISTA = [], cuentaSel = 'todas';
@@ -404,17 +422,19 @@ function viewRecursos() {
   });
   return `<section class="sec">${head}<span class="hint">Cuando alguien comenta la palabra clave, recibe el texto del recurso por mensaje directo. Para que un lead cuente en un recurso, elígelo en "De dónde vino" al cargarlo. Con las respuestas automáticas apagadas no se envía nada. El envío automático se conecta cuando terminemos las pruebas con Instagram.</span>${table([['Recurso'], ['Se activa en'], ['Estado'], ['Leads', 'r'], ['Agendas', 'r'], ['Ventas', 'r'], ['Ingresos', 'r']], rows)}</section>`;
 }
-const VIEWS = { ideas: viewIdeas, calendario: viewCalendario, recursos: viewRecursos, resumen: viewResumen, leads: viewLeads, organico: viewOrganico, campanas: viewCampanas };
+const VIEWS = { negocio: viewNegocio, ideas: viewIdeas, calendario: viewCalendario, recursos: viewRecursos, resumen: viewResumen, leads: viewLeads, organico: viewOrganico, campanas: viewCampanas };
 
 function render() {
-  $('#tabs').innerHTML = TABS.map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('');
+  const verNegocio = cuentaSel !== 'ramaruiz.ads'; // Negocio es solo de GO APPLE
+  if (tab === 'negocio' && !verNegocio) tab = 'resumen';
+  $('#tabs').innerHTML = TABS.filter(t => t[0] !== 'negocio' || verNegocio).map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('');
   const cur = TABS.find(t => t[0] === tab);
   $('#add-btn').textContent = cur[2]; $('#add-btn').dataset.new = cur[3];
   const cs = $('#cuenta-sel');
   cs.hidden = needSetup || LISTA.length < 2;
   cs.innerHTML = '<option value="todas">Todas las cuentas</option>' + LISTA.map(u => `<option value="${esc(u)}">@${esc(u)}</option>`).join('');
   cs.value = cuentaSel;
-  $('#add-btn').hidden = needSetup;
+  $('#add-btn').hidden = needSetup || tab === 'negocio';
   if (needSetup) { $('#view').innerHTML = setupHtml(); return; }
   $('#view').innerHTML = (dbError ? `<div class="empty"><h3>No se pudo sincronizar</h3><p>${esc(dbError)}</p>${db ? '' : '<button class="primary" id="retry">Reintentar</button>'}</div>` : '') + VIEWS[tab]();
 }
@@ -643,7 +663,7 @@ const dbShim = { collection: c => ({ doc: id => { id = id || newId(); return {
 /* ---------- arranque ---------- */
 async function init() {
   if (!cfg.pass) { needSetup = true; render(); return; }
-  needSetup = false; dbError = ''; setSync('Cargando…'); loadCola().then(() => { if ((tab === 'calendario' || tab === 'ideas') && !document.querySelector('#form')) render(); });
+  needSetup = false; dbError = ''; setSync('Cargando…'); loadCola().then(() => { if ((tab === 'negocio' || tab === 'calendario' || tab === 'ideas') && !document.querySelector('#form')) render(); });
   loadRotaciones().then(() => { if (tab === 'calendario') render(); });
   try { await load(); publish(); db = dbShim; setSync(cfg.token ? 'Sincronizado' : 'Solo lectura'); }
   catch (e) { needSetup = !!e.auth; dbError = e.message; setSync(e.auth ? '' : 'Sin conexión con GitHub', !e.auth); }
@@ -657,7 +677,7 @@ document.addEventListener('submit', e => {
 document.addEventListener('click', e => {
   if (e.target.closest('#retry')) init();
   else if (e.target.closest('#cfg-btn')) { needSetup = true; dbError = ''; render(); }
-  else if (e.target.closest('#forget')) { cfg.pass = ''; cfg.token = ''; try { localStorage.removeItem(CFG_KEY); } catch (x) {} S.posts = S.camps = S.leads = []; remote.data = { posts: {}, camps: {}, leads: {} }; db = null; needSetup = true; render(); }
+  else if (e.target.closest('#forget')) { cfg.pass = ''; cfg.token = ''; negGuardar(''); negData = null; try { localStorage.removeItem(CFG_KEY); } catch (x) {} S.posts = S.camps = S.leads = []; remote.data = { posts: {}, camps: {}, leads: {} }; db = null; needSetup = true; render(); }
 });
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible' || !db || saving || unsaved.length || document.querySelector('#overlay') || needSetup) return;
