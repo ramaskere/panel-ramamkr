@@ -1,0 +1,30 @@
+name: OpenReply conectar cuenta
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conectar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ramaskere/openreply-goapple
+          ref: 82086cacdff72c7f54c3e82af51c66e969804ef1
+          path: _openreply
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: _openreply
+        run: |
+          cp ../openreply/conectar.ts scripts/
+          npm ci --silent
+          npm run db:generate --silent >/dev/null
+          npx tsx scripts/conectar.ts
+        env:
+          CUENTA: goapple.sj
+          META_TOKEN: ${{ secrets.TOKEN_ORG_ADS }}
+          DATABASE_URL: ${{ secrets.OR_DATABASE_URL }}
+          ENCRYPTION_KEY: ${{ secrets.OR_ENCRYPTION_KEY }}
+          META_GRAPH_API_VERSION: v25.0
