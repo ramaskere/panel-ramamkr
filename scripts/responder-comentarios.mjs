@@ -138,7 +138,9 @@ const falla = r => `error ${r.status} (código ${r.j.error?.code}/${r.j.error?.e
 const atendidos = data.atendidos || {};
 const media = (await g(`${ig}/media`, 'GET', { fields: 'id', limit: '10' }, tk)).j.data || [];
 let leidos = 0, coinciden = 0, enviados = 0, bloqueados = 0;
-for (const m of media) {
+// Si OpenReply atiende los comentarios de esta cuenta (ver openreply/README.md), acá solo quedan los mensajes directos.
+const otroMotor = (process.env.MOTOR_OPENREPLY || '').toLowerCase() === want;
+for (const m of otroMotor ? [] : media) {
   const c = await g(`${m.id}/comments`, 'GET', { fields: 'id,text,timestamp,username', limit: '50' }, tk);
   for (const x of c.j.data || []) {
     leidos++;

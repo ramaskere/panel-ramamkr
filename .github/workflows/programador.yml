@@ -38,3 +38,31 @@ jobs:
           IG_USERNAME: ${{ vars.IG_USERNAME }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          MOTOR_OPENREPLY: ${{ vars.MOTOR_OPENREPLY }}
+      - name: OpenReply (codigo)
+        if: always() && vars.MOTOR_OPENREPLY != ''
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: ramaskere/openreply-goapple
+          ref: 82086cacdff72c7f54c3e82af51c66e969804ef1
+          path: _openreply
+      - name: OpenReply (comentarios)
+        if: always() && vars.MOTOR_OPENREPLY != ''
+        continue-on-error: true
+        working-directory: _openreply
+        run: |
+          cp ../openreply/puente.ts ../openreply/panel-datos.mjs ../scripts/lib-bot.mjs scripts/
+          npm ci --silent
+          npm run db:generate --silent >/dev/null
+          npx tsx scripts/puente.ts
+        env:
+          MOTOR_OPENREPLY: ${{ vars.MOTOR_OPENREPLY }}
+          META_TOKEN: ${{ secrets.TOKEN_ORG_ADS }}
+          DATA_PASS: ${{ secrets.DATA_PASS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DATABASE_URL: ${{ secrets.OR_DATABASE_URL }}
+          REDIS_URL: ${{ secrets.OR_REDIS_URL }}
+          ENCRYPTION_KEY: ${{ secrets.OR_ENCRYPTION_KEY }}
+          META_GRAPH_API_VERSION: v25.0
+          COMMENT_POLL_LOOKBACK_HOURS: "24"
