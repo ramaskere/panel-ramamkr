@@ -244,7 +244,7 @@ function viewNegocio() {
   if (detalle) return `<div class="neg">${detalle()}</div>`;
   negMes = '';
   const area = (t, botones, c) => `<section class="area">${negParte(t, botones)}${c}</section>`;
-  return `<div class="neg inicio">${area('Negocio', negIr('plata', 'Gráficos') + negLink(CRM_WEB, 'Abrir CRM'), negCrm(false))}<div class="dos">${area('Instagram', negIr('instagram', 'Lista') + negLink(OPENREPLY, 'Abrir OpenReply'), ig.numeros)}${area('Contenido', '<button class="ghost" data-tab="organico">Ver orgánico →</button>', ig.resumen)}</div></div>`;
+  return `<div class="neg inicio">${area('Negocio', negIr('plata', 'Gráficos') + negLink(CRM_WEB, 'Abrir CRM'), negCrm(false))}<div class="dos">${area('Instagram', negIr('instagram', 'Lista') + negLink(OPENREPLY, 'Abrir GA CHAT'), ig.numeros)}${area('Contenido', '<button class="ghost" data-tab="organico">Ver orgánico →</button>', ig.resumen)}</div></div>`;
 }
 function negCrm(completo) {
   const sin = html => html;
