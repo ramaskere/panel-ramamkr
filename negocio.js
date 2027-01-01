@@ -210,7 +210,8 @@ function viewNegocio() {
   }[negArea];
   if (detalle) return `<div class="neg">${detalle()}</div>`;
   negMes = '';
-  return `<div class="neg">${negParte('Negocio', 'plata')}${negCrm(false)}${negParte('Instagram', 'instagram')}${ig.numeros}${negParte('Contenido', 'contenido')}${ig.resumen}</div>`;
+  const area = (t, id, c) => `<section class="area">${negParte(t, id)}${c}</section>`;
+  return `<div class="neg inicio">${area('Negocio', 'plata', negCrm(false))}<div class="dos">${area('Instagram', 'instagram', ig.numeros)}${area('Contenido', 'contenido', ig.resumen)}</div></div>`;
 }
 function negCrm(completo) {
   const sin = html => html;
