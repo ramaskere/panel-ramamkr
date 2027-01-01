@@ -199,8 +199,6 @@ main:has(.inicio) { padding-top: 10px; } body:has(.inicio) { padding-bottom: 8px
 .hb { display: grid; grid-template-columns: 110px 1fr 56px; gap: 10px; align-items: center; font-size: 13px; }
 .hb i { display: block; height: 16px; background: var(--accent); border-radius: 0 4px 4px 0; } .hb span:last-child { text-align: right; color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) { .fill { transition: width .3s; } }
-.porgrabar { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
-.porgrabar .idea { flex: none; cursor: pointer; font-size: 15px; padding: 12px 14px; }
 /* modo grabar */
 .grabar { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: flex; flex-direction: column; }
 .g-barra, .g-pie { display: flex; align-items: center; gap: 8px; padding: 10px 12px; flex: none; }
@@ -306,7 +304,7 @@ th { font-size: 11.5px; }
 
 <script src="contenido.js?v=4"></script>
 <script src="grabar.js?v=1"></script>
-<script src="negocio.js?v=13"></script>
+<script src="negocio.js?v=14"></script>
 <script>
 const STAGES = [['nuevo','Nuevo'],['contactado','Contactado'],['agendado','Agendado'],['venta','Venta'],['perdido','Perdido']];
 const STAGE_LABEL = Object.fromEntries(STAGES);

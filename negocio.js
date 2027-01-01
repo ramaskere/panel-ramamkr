@@ -162,10 +162,9 @@ function negInstagram() {
   const resumen = negCuadros([
     ['Sale hoy', int(paraHoy), `${int(proximas.length)} en 7 días`],
     ['Días sin posteo', vacios ? `<span class="down">${int(vacios)}</span>` : '0', vacios ? 'Programá contenido' : 'Semana cubierta'],
-    ['Para grabar', int(aGrabar.length), aGrabar.length ? 'Tocá un video de la lista' : 'Nada pendiente'],
+    ['Para grabar', int(aGrabar.length), aGrabar.length ? 'Tocá "Ver guiones"' : 'Nada pendiente'],
     errores.length ? ['Fallaron', `<span class="down">${errores.length}</span>`, 'Revisalas en Calendario']
-      : ['Grabados sin programar', int(grabados), grabados ? 'Programalos desde Ideas' : 'Nada esperando']])
-    + (aGrabar.length ? `<div class="porgrabar">${aGrabar.map(i => `<button class="idea" data-idea="${i.id}"><b>${esc(i.titulo || 'Sin título')}</b>${i.gancho ? `<span class="dim">${esc(i.gancho)}</span>` : ''}</button>`).join('')}</div>` : '');
+      : ['Grabados sin programar', int(grabados), grabados ? 'Programalos desde Ideas' : 'Nada esperando']]);
   return { numeros, porContestar, bot, resumen };
 }
 
