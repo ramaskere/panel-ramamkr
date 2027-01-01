@@ -150,6 +150,8 @@ select.stage { background: var(--raise); border: 1px solid var(--line); border-r
 .modal.wide { max-width: 640px; }
 .modal.visor { max-width: 420px; padding: 12px; gap: 10px; } .visor iframe { width: 100%; height: min(680px, calc(100vh - 160px)); border: 0; border-radius: 10px; background: #fff; }
 .botones { display: flex; gap: 8px; align-items: center; } a.ir { font-size: 12px; font-weight: 600; color: var(--accent); }
+.barra { display: block; height: 5px; margin: 3px 0; border-radius: 3px; background: var(--raise); overflow: hidden; } .barra i { display: block; height: 100%; background: var(--accent); }
+.enlace { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; cursor: pointer; }
 .prog { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; } .prog > .pill, .prog > .primary { align-self: flex-start; }
 .thumbs video { height: 150px; border-radius: 8px; flex: none; }
 .chk.bad { color: var(--bad); } .chk.warn { color: var(--warn); } .chk.ok { color: var(--good); }
@@ -213,7 +215,7 @@ main:has(.inicio) { padding-top: 10px; } body:has(.inicio) { padding-bottom: 8px
 <div id="modal-root"></div>
 
 <script src="contenido.js?v=2"></script>
-<script src="negocio.js?v=8"></script>
+<script src="negocio.js?v=9"></script>
 <script>
 const STAGES = [['nuevo','Nuevo'],['contactado','Contactado'],['agendado','Agendado'],['venta','Venta'],['perdido','Perdido']];
 const STAGE_LABEL = Object.fromEntries(STAGES);
@@ -440,7 +442,10 @@ const VIEWS = { negocio: viewNegocio, ideas: viewIdeas, calendario: viewCalendar
 function render() {
   const verNegocio = cuentaSel !== 'ramaruiz.ads'; // Negocio es solo de GO APPLE
   if (tab === 'negocio' && !verNegocio) tab = 'resumen';
-  $('#tabs').innerHTML = TABS.filter(t => t[0] !== 'negocio' || verNegocio).map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('');
+  // En GO APPLE los leads y las respuestas automáticas se manejan en OpenReply.
+  const oculta = k => k === 'negocio' ? !verNegocio : cuentaSel === 'goapple.sj' && ['resumen', 'leads', 'recursos'].includes(k);
+  if (oculta(tab)) tab = 'negocio';
+  $('#tabs').innerHTML = TABS.filter(t => !oculta(t[0])).map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('');
   const cur = TABS.find(t => t[0] === tab);
   $('#add-btn').textContent = cur[2]; $('#add-btn').dataset.new = cur[3];
   const cs = $('#cuenta-sel');

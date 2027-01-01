@@ -140,13 +140,13 @@ function negInstagram() {
     return `<tr><td class="title">${esc(l.usuario || l.nombre || 'Sin nombre')}<div class="sub">${esc(ultimaNota(l) || originName(l.origen))}</div></td><td class="r">${fallo(l) ? '<span class="down">No le llegó</span>' : dateLabel(ultimoMov(l))}</td><td class="r">${/^[\w.]+$/.test(u) ? `<a href="https://ig.me/m/${u}" target="_blank" rel="noopener">Abrir chat</a> ` : ''}<button class="ghost" data-neg="contestado" data-id="${esc(l.id)}">Ya contesté</button></td></tr>`;
   };
   const porContestar = negBloque(`Por contestar (${int(pend.length)})`, '<a href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener">Abrir la bandeja</a>',
-    table([['Quién'], ['Cuándo', 'r'], ['', 'r']], pend.slice(0, 8).map(fila), 'No queda nadie por contestar.')
-    + `<span class="hint">${pend.length > 8 ? `Hay ${int(pend.length - 8)} más en Leads. ` : ''}Son los leads nuevos y los que volvieron a escribir. Los mensajes que no pasan por el bot miralos en la bandeja.</span>`);
+    table([['Quién'], ['Cuándo', 'r'], ['', 'r']], pend.map(fila), 'No queda nadie por contestar.')
+    + `<span class="hint">Son los leads nuevos y los que volvieron a escribir. Los mensajes que no pasan por el bot miralos en la bandeja.</span>`);
 
   const recursos = delNegocio('recursos').sort((a, b) => n0(b.enviados) - n0(a.enviados));
-  const bot = negBloque('Qué rinde el bot', 'Acumulado por campaña', table([['Campaña'], ['Comentarios', 'r'], ['DMs', 'r'], ['Enviados', 'r'], ['Tocaron botón', 'r'], ['Leads', 'r'], ['Ventas', 'r']], recursos.map(r => {
+  const bot = negBloque('Qué rinde el bot', 'Acumulado por campaña', table([['Campaña'], ['Comentarios', 'r'], ['DMs', 'r'], ['Enviados', 'r'], ['Tocaron botón', 'r'], ['Personas', 'r']], recursos.map(r => {
     const suyos = leads.filter(l => l.origen === 'rec:' + r.id);
-    return `<tr><td class="title">${esc(r.nombre || r.id)}<div class="sub">${esc(r.estado || '')}</div></td><td class="r">${int(r.comentarios)}</td><td class="r">${int(r.dms)}</td><td class="r">${int(r.enviados)}</td><td class="r">${int(r.botones_tocados)}</td><td class="r">${int(suyos.length)}</td><td class="r">${int(suyos.filter(l => l.etapa === 'venta').length)}</td></tr>`;
+    return `<tr><td class="title">${esc(r.nombre || r.id)}<div class="sub">${esc(r.estado || '')}</div></td><td class="r">${int(r.comentarios)}</td><td class="r">${int(r.dms)}</td><td class="r">${int(r.enviados)}</td><td class="r">${int(r.botones_tocados)}</td><td class="r">${int(suyos.length)}</td></tr>`;
   }), 'Todavía no hay campañas.'));
 
   const piezas = cola.filter(c => String(c.cuenta || '').toLowerCase() === NEG_CUENTA).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
@@ -161,12 +161,12 @@ function negInstagram() {
   const conSeg = diasIg.filter(x => x[1].seguidores), seg = conSeg.at(-1)?.[1].seguidores;
   const delBot = leads.filter(l => String(l.origen || '').startsWith('rec:'));
   const semanaAtras = diaArt(Date.now() - 6 * 864e5), nuevos = delBot.filter(l => String(l.fecha || '') >= semanaAtras).length;
-  const total = k => sum(recursos, r => r[k]), ventasIg = delBot.filter(l => l.etapa === 'venta').length;
+  const total = k => sum(recursos, r => r[k]);
   const numeros = negCuadros([
     ['Por contestar', pend.length ? `<span class="down">${int(pend.length)}</span>` : '0', `${deHoy} de hoy${rotos ? ` · ${rotos} sin mensaje` : ''}`],
     ['Personas que consultaron', int(delBot.length), `${int(nuevos)} nuevas en 7 días`],
     ['Mensajes del bot', int(total('enviados')), `${int(total('comentarios'))} por comentario · ${int(total('dms'))} por DM`],
-    ['Ventas de Instagram', int(ventasIg), delBot.length ? `${Math.round(ventasIg / delBot.length * 100)}% de las consultas` : '']]);
+    ['Tocaron un botón', int(total('botones_tocados')), 'Eligieron una opción del menú']]);
   const resumen = negCuadros([
     ['Sale hoy', int(paraHoy), `${int(proximas.length)} en 7 días`],
     ['Días sin posteo', vacios ? `<span class="down">${int(vacios)}</span>` : '0', vacios ? 'Programá contenido' : 'Semana cubierta'],
@@ -189,6 +189,8 @@ let negArea = '';
 const negParte = (t, botones) => `<div class="sec-head parte"><h2>${t}</h2><span class="botones">${botones}</span></div>`;
 const negIr = (area, texto) => `<button class="ghost" data-neg="area" data-area="${area}">${texto}</button>`;
 const OPENREPLY = 'https://openreply-goapple.vercel.app/dashboard';
+const CRM_WEB = 'https://ramaskere.github.io/go-apple-sistema/';
+const negLink = (url, texto) => `<a class="ir" href="${url}" target="_blank" rel="noopener">${texto} ↗</a>`;
 function viewNegocio() {
   const ig = negInstagram();
   const volver = negIr('', '← Volver al inicio');
@@ -199,12 +201,12 @@ function viewNegocio() {
   if (detalle) return `<div class="neg">${detalle()}</div>`;
   negMes = '';
   const area = (t, botones, c) => `<section class="area">${negParte(t, botones)}${c}</section>`;
-  return `<div class="neg inicio">${area('Negocio', negIr('plata', 'Ver detalle →'), negCrm(false))}<div class="dos">${area('Instagram', negIr('instagram', 'Lista') + `<a class="ir" href="${OPENREPLY}" target="_blank" rel="noopener">Abrir OpenReply ↗</a>`, ig.numeros)}${area('Contenido', '<button class="ghost" data-tab="organico">Ver orgánico →</button>', ig.resumen)}</div></div>`;
+  return `<div class="neg inicio">${area('Negocio', negIr('plata', 'Gráficos') + negLink(CRM_WEB, 'Abrir CRM'), negCrm(false))}<div class="dos">${area('Instagram', negIr('instagram', 'Lista') + negLink(OPENREPLY, 'Abrir OpenReply'), ig.numeros)}${area('Contenido', '<button class="ghost" data-tab="organico">Ver orgánico →</button>', ig.resumen)}</div></div>`;
 }
 function negCrm(completo) {
   const sin = html => html;
   if (!negSesion()) return sin(negCuadros([['Facturación', '—', 'Del mes'], ['Ganancia', '—', 'Del mes'], ['Ventas', '—', 'Del mes'], ['Caja del mes', '—', 'Cobrado menos egresos']])
-    + '<div class="hero"><span class="eyebrow">Objetivo del mes: pagar los fijos</span><div class="big">Conectá el CRM para verlo</div><div class="track"><div class="fill" style="width:0"></div></div></div>' + negLogin());
+    + negCuadros([['Falta para los fijos', '—', 'Conectá el CRM']]) + negLogin());
   if (!negData) {
     if (!negErr) { negCargar(); return sin('<p class="hint">Leyendo el CRM…</p>'); }
     return sin(`<div class="empty"><h3>No se pudo leer el CRM</h3><p>${esc(negErr)}</p><div class="actions"><button class="primary" data-neg="recargar">Reintentar</button><button class="ghost" data-neg="salir">Desconectar</button></div></div>`);
@@ -250,17 +252,20 @@ function negCrm(completo) {
   const modelos = {}; m.ventas.forEach(v => modelos[v.model] = (modelos[v.model] || 0) + n0(v.quantity));
   const porVendedor = negData.vendedores.map(s => [s.name, sum(m.ventas.filter(v => v.seller_id === s.id), v => v.quantity)]).filter(x => x[1]).sort((x, y) => y[1] - x[1]);
 
-  if (!completo) return `${negCuadros([
-    ['Facturación', money(m.vendido), delta(m.vendido, ant.vendido)],
-    ['Ganancia', money(m.ganancia), delta(m.ganancia, ant.ganancia)],
-    ['Ventas', int(m.unidades), m.unidades ? `Ticket ${money(m.vendido / m.unidades)}` : ''],
-    ['Caja del mes', money(m.caja), 'Cobrado menos egresos']])}
-  ${hero}
-  ${negCuadros([
-    ['Leads sin contactar', sinContactar.length ? `<span class="down">${int(sinContactar.length)}</span>` : '0', 'Del CRM'],
-    ['Cobros vencidos', vencidas.length ? `<span class="down">${int(vencidas.length)}</span>` : '0', money(sum(vencidas, d => d.amount_pending))],
-    ['En servicio técnico', int(tecnico.length), 'Equipos'],
-    ['Parados +45 días', int(parados.length), money(sum(parados, i => n0(i.cost) * i.stock))]])}`;
+  if (!completo) {
+    const avance = total ? Math.max(0, Math.min(100, m.ganancia / total * 100)) : 0;
+    const editar = `<button class="enlace" data-neg="fijos">${total ? 'Editar' : 'Cargar fijos'}</button>`;
+    return `${negCuadros([
+      ['Facturación', money(m.vendido), delta(m.vendido, ant.vendido)],
+      ['Ganancia', money(m.ganancia), delta(m.ganancia, ant.ganancia)],
+      ['Ventas', int(m.unidades), m.unidades ? `Ticket ${money(m.vendido / m.unidades)}` : ''],
+      ['Caja del mes', money(m.caja), 'Cobrado menos egresos']])}
+    ${negCuadros([
+      ['Falta para los fijos', !total ? '—' : falta <= 0 ? '<span class="up">Cubiertos</span>' : money(falta), `${total ? `<span class="barra"><i style="width:${avance}%"></i></span>de ${money(total)} · ` : ''}${editar}`],
+      ['Cobros vencidos', vencidas.length ? `<span class="down">${int(vencidas.length)}</span>` : '0', money(sum(vencidas, d => d.amount_pending))],
+      ['En servicio técnico', int(tecnico.length), 'Equipos'],
+      ['Parados +45 días', int(parados.length), money(sum(parados, i => n0(i.cost) * i.stock))]])}`;
+  }
 
   const html = `
   <div class="cal-head"><button class="ghost" data-neg="antes" aria-label="Mes anterior">←</button><h2>${mesNombre(negMes)}</h2><button class="ghost" data-neg="despues" aria-label="Mes siguiente" ${enCurso ? 'disabled' : ''}>→</button><span class="hint">CRM leído ${new Date(negHora).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</span><button class="ghost" data-neg="recargar">Actualizar</button><button class="ghost" data-neg="salir">Desconectar CRM</button></div>
