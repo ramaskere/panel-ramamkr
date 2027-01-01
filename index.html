@@ -441,10 +441,23 @@ function render() {
 function setupHtml() {
   return `<form class="setup" id="setup-form"><h2>Conectar con GitHub</h2>
     <p>Tus datos se guardan cifrados en el repositorio. Sin tu contraseña no se pueden leer, aunque el repo sea público.</p>
-    <div class="field"><label for="s-pass">Contraseña de tus datos</label><input id="s-pass" type="password" autocomplete="off" value="${esc(cfg.pass)}" required></div>
-    <div class="field"><label for="s-token">Token de GitHub (para guardar)</label><input id="s-token" type="password" autocomplete="off" value="${esc(cfg.token)}" placeholder="Opcional: sin token solo puedes ver"></div>
+    <div class="field"><label for="s-token">Token de GitHub (para guardar)</label><input id="s-token" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc" value="${esc(cfg.token)}" placeholder="Opcional: sin token solo puedes ver"></div>
+    <div class="field"><label for="s-pass">Contraseña de tus datos</label><input id="s-pass" name="password" type="password" autocomplete="current-password" value="${esc(cfg.pass)}" required></div>
     <div class="err" role="alert">${esc(dbError)}</div>
     <div class="actions"><button class="primary" type="submit">Conectar</button>${cfg.pass ? '<button class="ghost danger" type="button" id="forget">Olvidar en este dispositivo</button>' : ''}</div></form>`;
+}
+
+/* ---------- llavero del navegador: si borra los datos guardados, la conexión vuelve de ahí ---------- */
+async function guardarEnLlavero() {
+  try { if (window.PasswordCredential) await navigator.credentials.store(new PasswordCredential({ id: cfg.token || 'solo-lectura', password: cfg.pass, name: 'Panel RamaMKR' })); } catch (e) {}
+}
+async function entrarConLlavero() {
+  try {
+    if (cfg.pass || !window.PasswordCredential) return;
+    const c = await navigator.credentials.get({ password: true, mediation: 'optional' });
+    if (!c || !c.password) return;
+    cfg.pass = c.password; cfg.token = c.id === 'solo-lectura' ? '' : c.id; saveCfg(); init();
+  } catch (e) {}
 }
 
 /* ---------- formularios ---------- */
@@ -672,12 +685,12 @@ async function init() {
 document.addEventListener('submit', e => {
   if (e.target.id !== 'setup-form') return;
   e.preventDefault();
-  cfg.pass = $('#s-pass').value; cfg.token = $('#s-token').value.trim(); salt = null; saveCfg(); init();
+  cfg.pass = $('#s-pass').value; cfg.token = $('#s-token').value.trim(); salt = null; saveCfg(); init().then(() => { if (db) guardarEnLlavero(); });
 });
 document.addEventListener('click', e => {
   if (e.target.closest('#retry')) init();
   else if (e.target.closest('#cfg-btn')) { needSetup = true; dbError = ''; render(); }
-  else if (e.target.closest('#forget')) { cfg.pass = ''; cfg.token = ''; negGuardar(''); negData = null; try { localStorage.removeItem(CFG_KEY); } catch (x) {} S.posts = S.camps = S.leads = []; remote.data = { posts: {}, camps: {}, leads: {} }; db = null; needSetup = true; render(); }
+  else if (e.target.closest('#forget')) { navigator.credentials?.preventSilentAccess?.(); cfg.pass = ''; cfg.token = ''; negGuardar(''); negData = null; try { localStorage.removeItem(CFG_KEY); } catch (x) {} S.posts = S.camps = S.leads = []; remote.data = { posts: {}, camps: {}, leads: {} }; db = null; needSetup = true; render(); }
 });
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible' || !db || saving || unsaved.length || document.querySelector('#overlay') || needSetup) return;
@@ -687,6 +700,7 @@ window.addEventListener('beforeunload', e => { if (unsaved.length) { e.preventDe
 try { if (cfg.pass) navigator.storage?.persist?.(); } catch (e) {}
 render();
 init();
+entrarConLlavero();
 </script>
 </body>
 </html>
