@@ -139,9 +139,9 @@ function negInstagram() {
     const u = String(l.usuario || '').replace(/^@/, '');
     return `<tr><td class="title">${esc(l.usuario || l.nombre || 'Sin nombre')}<div class="sub">${esc(ultimaNota(l) || originName(l.origen))}</div></td><td class="r">${fallo(l) ? '<span class="down">No le llegó</span>' : dateLabel(ultimoMov(l))}</td><td class="r">${/^[\w.]+$/.test(u) ? `<a href="https://ig.me/m/${u}" target="_blank" rel="noopener">Abrir chat</a> ` : ''}<button class="ghost" data-neg="contestado" data-id="${esc(l.id)}">Ya contesté</button></td></tr>`;
   };
-  const porContestar = negBloque('Por contestar en Instagram', '<a href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener">Abrir la bandeja</a>',
-    table([['Quién'], ['Cuándo', 'r'], ['', 'r']], pend.slice(0, 15).map(fila), 'No queda nadie por contestar.')
-    + `<span class="hint">${pend.length > 15 ? `Hay ${int(pend.length - 15)} más en Leads. ` : ''}Son los leads nuevos y los que volvieron a escribir. Los mensajes que no pasan por el bot miralos en la bandeja.</span>`);
+  const porContestar = negBloque(`Por contestar (${int(pend.length)})`, '<a href="https://www.instagram.com/direct/inbox/" target="_blank" rel="noopener">Abrir la bandeja</a>',
+    table([['Quién'], ['Cuándo', 'r'], ['', 'r']], pend.slice(0, 8).map(fila), 'No queda nadie por contestar.')
+    + `<span class="hint">${pend.length > 8 ? `Hay ${int(pend.length - 8)} más en Leads. ` : ''}Son los leads nuevos y los que volvieron a escribir. Los mensajes que no pasan por el bot miralos en la bandeja.</span>`);
 
   const recursos = delNegocio('recursos').sort((a, b) => n0(b.enviados) - n0(a.enviados));
   const bot = negBloque('Qué rinde el bot', 'Acumulado por campaña', table([['Campaña'], ['Comentarios', 'r'], ['DMs', 'r'], ['Enviados', 'r'], ['Tocaron botón', 'r'], ['Leads', 'r'], ['Ventas', 'r']], recursos.map(r => {
@@ -157,14 +157,23 @@ function negInstagram() {
   const paraHoy = pendientes.filter(c => diaArt(c.fecha) === hoy).length;
   const ideas = delNegocio('ideas'), etapas = ETAPAS.slice(0, 4).map(([k, v]) => [v, ideas.filter(i => etapaDe(i) === k).length]);
   const proximas = pendientes.filter(c => semana.includes(diaArt(c.fecha)));
-  const contenido = negBloque('Contenido', 'Programado, ideas y fallas', negCuadros([
+  const contenido = negBloque('Programado', 'Ideas y fallas', negCuadros([
     ['Sale hoy', int(paraHoy), `${int(proximas.length)} en 7 días`],
     ['Días sin posteo', int(vacios), 'De los próximos 7'],
     ['Fallaron', errores.length ? `<span class="down">${errores.length}</span>` : '0', 'Últimos 14 días'],
     ['Ideas en camino', int(etapas.reduce((a, e) => a + e[1], 0)), etapas.map(([v, n]) => `${n} ${v.toLowerCase()}`).join(' · ')]])
     + table([['Próximo'], ['Cuándo', 'r']], proximas.slice(0, 7).map(c => `<tr><td class="title">${esc(String(c.caption || c.id).split('\n')[0].slice(0, 70))}<div class="sub">${c.tipo === 'historia' ? 'Historia' : (c.imagenes || []).length > 1 ? 'Carrusel' : 'Post'}</div></td><td class="r">${dateLabel(diaArt(c.fecha))} · ${aLocal(c.fecha).slice(11)}</td></tr>`), 'Nada programado para los próximos 7 días.'));
 
-  return { porContestar, bot, contenido, pend: pend.length, deHoy, rotos, paraHoy, errores: errores.length, vacios };
+  const diasIg = Object.entries(remote.data.metricas?.[NEG_CUENTA]?.dias || {}).sort();
+  const ult = diasIg.slice(-28).map(x => x[1]), conSeg = diasIg.filter(x => x[1].seguidores), seg = conSeg.at(-1)?.[1].seguidores;
+  const posts = delNegocio('posts').filter(p => p.fecha >= new Date(Date.now() - 28 * 864e5).toISOString().slice(0, 10)).sort((x, y) => n0(y.alcance) - n0(x.alcance)).slice(0, 5);
+  const redes = negBloque('Redes', '@goapple.sj · últimos 28 días', negCuadros([
+    ['Seguidores', seg ? int(seg) : '—', conSeg.length > 1 ? `${seg - conSeg[0][1].seguidores >= 0 ? '+' : ''}${int(seg - conSeg[0][1].seguidores)} desde ${esc(conSeg[0][0].slice(8))}/${esc(conSeg[0][0].slice(5, 7))}` : ''],
+    ['Alcance', ult.length ? int(sum(ult, d => d.alcance)) : '—', 'Suma de cada día'],
+    ['Clics al link', ult.length ? int(sum(ult, d => d.clics)) : '—', `${int(sum(ult, d => d.perfil))} visitas al perfil`]])
+    + negCard('Alcance diario', 'Últimos 28 días', negLinea(ult.map(d => n0(d.alcance)), Math.max(ult.length, 20))));
+  const mejores = negBloque('Publicaciones con más alcance', 'Últimos 28 días', table([['Publicación'], ['Alcance', 'r'], ['Guardados', 'r'], ['Compartidos', 'r']], posts.map(p => `<tr><td class="title">${esc(p.titulo)}<div class="sub">${esc(p.formato || '')}</div></td><td class="r">${int(p.alcance)}</td><td class="r">${int(p.guardados)}</td><td class="r">${int(p.compartidos)}</td></tr>`), 'Sin publicaciones en este período.'));
+  return { porContestar, bot, contenido, redes, mejores };
 }
 
 /* ---------- vista ---------- */
@@ -176,17 +185,13 @@ function negLogin() {
     <div class="err" role="alert">${esc(negErr)}</div>
     <div class="actions"><button class="primary" type="submit">Conectar</button></div></form>`;
 }
+const negParte = t => `<h2 class="parte">${t}</h2>`;
 function viewNegocio() {
-  const ig = negInstagram(), crm = negCrm();
-  const arriba = negCuadros([
-    ['Falta para los fijos', crm.falta === null ? '—' : crm.falta <= 0 ? '<span class="up">Cubiertos</span>' : money(crm.falta), crm.falta === null ? 'Conectá el CRM y cargá los fijos' : 'Este mes'],
-    ['Por contestar', ig.pend ? `<span class="down">${int(ig.pend)}</span>` : '0', `${ig.deHoy} de hoy${ig.rotos ? ` · ${ig.rotos} sin mensaje` : ''}`],
-    ['Sale hoy', int(ig.paraHoy), ig.errores ? `<span class="down">${ig.errores} publicaciones fallaron</span>` : `${ig.vacios} días sin posteo esta semana`],
-    ['Ganancia del mes', crm.ganancia === null ? '—' : money(crm.ganancia), 'De las ventas']]);
-  return `<div class="neg">${arriba}${ig.porContestar}${crm.html}${ig.bot}${ig.contenido}</div>`;
+  const ig = negInstagram();
+  return `<div class="neg">${negCrm()}${negParte('Instagram (OpenReply)')}${ig.porContestar}${ig.bot}${negParte('Contenido')}${ig.contenido}${ig.redes}${ig.mejores}</div>`;
 }
 function negCrm() {
-  const sin = html => ({ html, falta: null, ganancia: null });
+  const sin = html => html;
   if (!negSesion()) return sin(negLogin());
   if (!negData) {
     if (!negErr) { negCargar(); return sin('<p class="hint">Leyendo el CRM…</p>'); }
@@ -194,8 +199,6 @@ function negCrm() {
   }
   const hoy = today(), actual = hoy.slice(0, 7);
   negMes ||= actual;
-  // Los cuadros de arriba son siempre del mes en curso, aunque estés mirando otro.
-  const gananciaHoy = resumenMes(actual).ganancia, totalFijos = sum(fijos(), f => f.monto);
   const enCurso = negMes === actual, dias = diasDelMes(negMes), dia = enCurso ? Number(hoy.slice(8)) : dias;
   const m = resumenMes(negMes), ant = resumenMes(mesSumar(negMes, -1), enCurso ? dia : 31);
   const delta = (a, b) => b > 0 ? `<span class="${a >= b ? 'up' : 'down'}">${a >= b ? '+' : ''}${Math.round((a - b) / b * 100)}% vs. mes anterior</span>` : 'Sin mes anterior';
@@ -225,11 +228,6 @@ function negCrm() {
   const ganados = leadsMes.filter(l => l.stage === 'venta').length;
   const impagas = negData.ventas.filter(v => v.seller_id && !v.commission_paid);
 
-  // Redes: datos de @goapple.sj que ya sincroniza el panel
-  const diasIg = Object.entries(remote.data.metricas?.[NEG_CUENTA]?.dias || {}).sort();
-  const ult = diasIg.slice(-28).map(x => x[1]), conSeg = diasIg.filter(x => x[1].seguidores), seg = conSeg.at(-1)?.[1].seguidores;
-  const posts = delNegocio('posts').filter(p => p.fecha >= new Date(Date.now() - 28 * 864e5).toISOString().slice(0, 10)).sort((x, y) => n0(y.alcance) - n0(x.alcance)).slice(0, 5);
-
   const pendientes = [
     ['urg', sinContactar.length, 'Leads del CRM sin contactar'],
     ['urg', vencidas.length, `Cobros vencidos (${money(sum(vencidas, d => d.amount_pending))})`],
@@ -243,15 +241,14 @@ function negCrm() {
   const html = `
   <div class="cal-head"><button class="ghost" data-neg="antes" aria-label="Mes anterior">←</button><h2>${mesNombre(negMes)}</h2><button class="ghost" data-neg="despues" aria-label="Mes siguiente" ${enCurso ? 'disabled' : ''}>→</button><span class="hint">CRM leído ${new Date(negHora).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</span><button class="ghost" data-neg="recargar">Actualizar</button><button class="ghost" data-neg="salir">Desconectar CRM</button></div>
   ${negErr ? `<div class="err">${esc(negErr)}</div>` : ''}
+  ${negCuadros([
+    ['Facturación', money(m.vendido), delta(m.vendido, ant.vendido)],
+    ['Ganancia', money(m.ganancia), delta(m.ganancia, ant.ganancia)],
+    ['Ventas', int(m.unidades), m.unidades ? `Ticket ${money(m.vendido / m.unidades)}` : ''],
+    ['Caja del mes', money(m.caja), 'Cobrado menos egresos']])}
   ${hero}
-  ${negBloque('Gastos fijos del mes', '<button class="ghost" data-neg="fijos">Editar</button>', `<div class="todo">${lista.map(f => `<div class="par"><span>${esc(f.nombre)}${f.pesos ? ' <span class="dim">(en pesos, al blue del CRM)</span>' : ''}</span><span class="num">${money(f.monto)}</span></div>`).join('') || '<div class="par"><span class="dim">Sin fijos cargados.</span></div>'}</div>`)}
   ${negBloque('Plata', enCurso ? `Al día ${dia}` : 'Mes completo', negCuadros([
-    ['Ganancia de ventas', money(m.ganancia), delta(m.ganancia, ant.ganancia)],
-    ['Vendido', money(m.vendido), delta(m.vendido, ant.vendido)],
-    ['Ventas', int(m.unidades), delta(m.unidades, ant.unidades)],
-    ['Ticket promedio', m.unidades ? money(m.vendido / m.unidades) : '—', 'por equipo'],
     ['Gastos en Caja', money(m.gastos), 'Sin reposición'],
-    ['Caja del mes', money(m.caja), 'Cobrado menos egresos'],
     ['Te deben', money(sum(deben, d => d.amount_pending)), vencidas.length ? `<span class="down">${money(sum(vencidas, d => d.amount_pending))} vencido</span>` : 'Nada vencido'],
     ['Stock a costo', money(sum(conStock, i => n0(i.cost) * i.stock)), sinCosto ? `<span class="down">${sinCosto} sin costo cargado</span>` : `${int(sum(conStock, i => i.stock))} unidades`],
     ['Stock a precio venta', money(sum(conStock, i => n0(i.price) * i.stock)), 'Si vendés todo']]))}
@@ -260,10 +257,6 @@ function negCrm() {
     ['ROAS', '—', 'Necesita ads y origen de cada venta'],
     ['Leads del mes', int(leadsMes.length), `${int(interesados)} interesados`],
     ['Conversión', leadsMes.length ? Math.round(ganados / leadsMes.length * 100) + '%' : '—', `${ganados} de ${leadsMes.length} leads`]]))}
-  ${negBloque('Redes', '@goapple.sj · últimos 28 días', negCuadros([
-    ['Seguidores', seg ? int(seg) : '—', conSeg.length > 1 ? `${seg - conSeg[0][1].seguidores >= 0 ? '+' : ''}${int(seg - conSeg[0][1].seguidores)} desde ${esc(conSeg[0][0].slice(8))}/${esc(conSeg[0][0].slice(5, 7))}` : ''],
-    ['Alcance', ult.length ? int(sum(ult, d => d.alcance)) : '—', 'Suma de cada día'],
-    ['Clics al link', ult.length ? int(sum(ult, d => d.clics)) : '—', `${int(sum(ult, d => d.perfil))} visitas al perfil`]]))}
   ${negBloque('Para hacer hoy', '', `<div class="todo">${pendientes.map(([c, n, t]) => `<div class="${c}"><b class="num">${n}</b><span>${t}</span></div>`).join('')}</div>`)}
   ${negBloque('Cómo venimos', 'Gráficos', `<div class="two">
     ${negCard('Ganancia acumulada del mes', total ? 'Punteada: tus gastos fijos' : 'US$', negLinea(acum, dias, total))}
@@ -272,10 +265,9 @@ function negCrm() {
     ${negCard('De lead a venta', mesNombre(negMes), negHbar(leadsMes.length ? [['Leads', leadsMes.length], ['Interesados', interesados], ['Ventas', ganados]] : []))}
     ${negCard('Lo que más sale', mesNombre(negMes), negHbar(Object.entries(modelos).sort((x, y) => y[1] - x[1]).slice(0, 6)))}
     ${negCard('Vendedores', `Comisiones sin pagar: ${money(sum(impagas, v => v.commission_amount))}`, negHbar(porVendedor))}
-    ${negCard('Alcance diario en Instagram', 'Últimos 28 días', negLinea(ult.map(d => n0(d.alcance)), Math.max(ult.length, 20)))}
   </div>`)}
-  ${negBloque('Publicaciones con más alcance', 'Últimos 28 días', table([['Publicación'], ['Alcance', 'r'], ['Guardados', 'r'], ['Compartidos', 'r']], posts.map(p => `<tr><td class="title">${esc(p.titulo)}<div class="sub">${esc(p.formato || '')}</div></td><td class="r">${int(p.alcance)}</td><td class="r">${int(p.guardados)}</td><td class="r">${int(p.compartidos)}</td></tr>`), 'Sin publicaciones en este período.'))}`;
-  return { html, falta: totalFijos ? totalFijos - gananciaHoy : null, ganancia: gananciaHoy };
+  ${negBloque('Gastos fijos del mes', '<button class="ghost" data-neg="fijos">Editar</button>', `<div class="todo">${lista.map(f => `<div class="par"><span>${esc(f.nombre)}${f.pesos ? ' <span class="dim">(en pesos, al blue del CRM)</span>' : ''}</span><span class="num">${money(f.monto)}</span></div>`).join('') || '<div class="par"><span class="dim">Sin fijos cargados.</span></div>'}</div>`)}`;
+  return html;
 }
 
 function negFormFijos() {
