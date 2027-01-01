@@ -157,7 +157,9 @@ function negInstagram() {
     ['Personas que consultaron', int(delBot.length), `${int(nuevos)} nuevas en 7 días`],
     ['Mensajes del bot', int(total('enviados')), `${int(total('comentarios'))} por comentario · ${int(total('dms'))} por DM`],
     ['Tocaron un botón', int(total('botones_tocados')), 'Eligieron una opción del menú']]);
+  const porGrabar = ideas.filter(i => ['idea', 'guion', 'produccion'].includes(etapaDe(i))).length;
   const resumen = negCuadros([
+    ['Para grabar', int(porGrabar), porGrabar ? 'Tocá "Ver guiones"' : 'Nada pendiente'],
     ['Sale hoy', int(paraHoy), `${int(proximas.length)} en 7 días`],
     ['Días sin posteo', vacios ? `<span class="down">${int(vacios)}</span>` : '0', vacios ? 'Programá contenido' : 'Semana cubierta'],
     ['Fallaron', errores.length ? `<span class="down">${errores.length}</span>` : '0', errores.length ? 'Revisalas en Calendario' : 'Nada para revisar'],
@@ -244,7 +246,7 @@ function viewNegocio() {
   if (detalle) return `<div class="neg">${detalle()}</div>`;
   negMes = '';
   const area = (t, botones, c) => `<section class="area">${negParte(t, botones)}${c}</section>`;
-  return `<div class="neg inicio">${area('Negocio', negIr('plata', 'Gráficos') + negLink(CRM_WEB, 'Abrir CRM'), negCrm(false))}<div class="dos">${area('Instagram', negIr('instagram', 'Lista') + negLink(OPENREPLY, 'Abrir GA CHAT'), ig.numeros)}${area('Contenido', '<button class="ghost" data-tab="organico">Ver orgánico →</button>', ig.resumen)}</div></div>`;
+  return `<div class="neg inicio">${area('Negocio', negIr('plata', 'Gráficos') + negLink(CRM_WEB, 'Abrir CRM'), negCrm(false))}<div class="dos">${area('Instagram', negIr('instagram', 'Lista') + negLink(OPENREPLY, 'Abrir GA CHAT'), ig.numeros)}${area('Contenido', '<button class="ghost" data-tab="ideas">Ver guiones →</button><button class="ghost" data-tab="organico">Ver orgánico →</button>', ig.resumen)}</div></div>`;
 }
 function negCrm(completo) {
   const sin = html => html;
