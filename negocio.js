@@ -31,11 +31,11 @@ async function negCargar() {
   try {
     await negAuth('refresh_token', { refresh_token: negSesion() });
     const [ventas, caja, stock, deudas, leads, vendedores, ajustes] = await Promise.all([
-      negLeer('sales', 'id,sale_date,model,quantity,sale_total,profit,trade_in_value,payment,payment_cash,payment_transfer,payment_card,payment_other,seller_id,commission_amount,commission_paid'),
+      negLeer('sales', 'id,sale_date,model,quantity,client_name,phone,sale_total,profit,trade_in_value,payment,payment_cash,payment_transfer,payment_card,payment_other,seller_id,commission_amount,commission_paid'),
       negLeer('cash_movements', '*'),
       negLeer('inventory_items', '*'),
-      negLeer('pending_receivables', 'id,amount_pending,due_date,sale_id'),
-      negLeer('pipeline_leads', 'id,stage,created_at'),
+      negLeer('pending_receivables', 'id,client_name,concept,amount_pending,due_date,sale_id'),
+      negLeer('pipeline_leads', 'id,name,phone,stage,created_at'),
       negLeer('salespeople', 'id,name'),
       negLeer('crm_settings', 'dolar_blue_ars_per_usd')
     ]);
@@ -175,6 +175,58 @@ function negInstagram() {
   return { numeros, porContestar, bot, resumen };
 }
 
+/* ---------- cobros ---------- */
+// Número para wa.me. Los celulares argentinos van con 549 adelante, sin 0 ni 15.
+function negTelefono(t) {
+  let n = String(t || '').replace(/\D/g, '').replace(/^00/, '');
+  if (n.startsWith('54')) n = n.slice(2).replace(/^9/, '');
+  n = n.replace(/^0/, '');
+  if (n.length === 12) n = n.replace(/^(\d{2,4})15/, '$1');
+  return n.length === 10 ? '549' + n : '';
+}
+const negNombre = t => String(t || '').trim().toLowerCase().replace(/\s+/g, ' ');
+// Una fila por persona: lo vencido o que vence en los próximos 7 días, sumado.
+function negCobros() {
+  const hoy = today(), limite = addDays(7), personas = new Map();
+  let despues = 0, sinFecha = 0;
+  for (const d of negData.deudas) {
+    const monto = n0(d.amount_pending); if (monto <= 0.009) continue;
+    if (!d.due_date) sinFecha += monto;
+    else if (d.due_date > limite) { despues += monto; continue; }
+    const clave = negNombre(d.client_name) + (d.due_date ? (d.due_date <= hoy ? '|vencido' : '|pronto') : '|sinfecha');
+    const p = personas.get(clave) || { nombre: String(d.client_name || 'Sin nombre').trim(), monto: 0, fecha: '', conceptos: new Set(), telefono: '' };
+    p.monto += monto;
+    if (d.due_date && (!p.fecha || d.due_date < p.fecha)) p.fecha = d.due_date;
+    if (d.concept) p.conceptos.add(String(d.concept).trim());
+    const mismo = x => negNombre(x) === negNombre(d.client_name);
+    p.telefono ||= negTelefono(negData.ventas.find(v => v.id === d.sale_id)?.phone)
+      || negTelefono(negData.ventas.find(v => v.phone && mismo(v.client_name))?.phone)
+      || negTelefono(negData.leads.find(l => l.phone && mismo(l.name))?.phone);
+    personas.set(clave, p);
+  }
+  const lista = [...personas.values()].sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999'));
+  return { lista, despues, sinFecha };
+}
+function negMensaje(p) {
+  const hoy = today(), dia = p.fecha ? new Date(p.fecha + 'T12:00:00').toLocaleDateString('es', { day: 'numeric', month: 'numeric' }) : '';
+  const cuando = !p.fecha ? 'que quedó pendiente' : p.fecha < hoy ? `que venció el ${dia}` : p.fecha === hoy ? 'que vence hoy' : `que vence el ${dia}`;
+  const nombre = p.nombre.split(' ')[0];
+  return `Hola ${nombre}, ¿cómo estás? Te escribo de GO APPLE por el saldo de ${money(p.monto)} ${cuando}. ${p.fecha && p.fecha > hoy ? '¿Te queda bien pagarlo ese día?' : '¿Cuándo lo podés pasar?'}`;
+}
+function negVistaCobros() {
+  const { lista, despues, sinFecha } = negCobros(), hoy = today();
+  const dias = f => Math.round((new Date(hoy) - new Date(f)) / 864e5);
+  const filas = lista.map(p => `<tr><td class="title">${esc(p.nombre)}<div class="sub">${esc([...p.conceptos].join(' · ').slice(0, 90))}</div></td><td class="r">${money(p.monto)}</td><td class="r">${!p.fecha ? '<span class="dim">Sin fecha</span>' : p.fecha < hoy ? `<span class="down">${dias(p.fecha)} días vencido</span>` : p.fecha === hoy ? '<span class="down">Vence hoy</span>' : dateLabel(p.fecha)}<div class="sub">${p.fecha && p.fecha < hoy ? dateLabel(p.fecha) : ''}</div></td><td class="r">${p.telefono ? negLink(`https://wa.me/${p.telefono}?text=${encodeURIComponent(negMensaje(p))}`, 'WhatsApp') : '<span class="dim">Sin teléfono</span>'}</td></tr>`);
+  const vencido = lista.filter(p => p.fecha && p.fecha <= hoy);
+  return negCuadros([
+    ['Vencido o vence hoy', money(sum(vencido, p => p.monto)), `${vencido.length} ${vencido.length === 1 ? 'persona' : 'personas'}`],
+    ['Próximos 7 días', money(sum(lista.filter(p => p.fecha > hoy), p => p.monto)), 'Avisales antes'],
+    ['Más adelante', money(despues), 'No aparece en la lista'],
+    ['Sin fecha', money(sinFecha), 'Ponéles fecha en el CRM']])
+    + table([['Quién'], ['Debe', 'r'], ['Vence', 'r'], ['', 'r']], filas, 'No hay cobros para hacer.')
+    + `<span class="hint">WhatsApp abre el mensaje escrito; lo mandás vos. Cuando te paguen, marcalo en el CRM y desaparece de acá.</span>`;
+}
+
 /* ---------- vista ---------- */
 function negLogin() {
   return `<form class="setup" id="neg-login"><h2>Conectar el CRM de GO APPLE</h2>
@@ -196,6 +248,7 @@ function viewNegocio() {
   const volver = negIr('', '← Volver al inicio');
   const detalle = {
     plata: () => negParte('Negocio', volver) + negCrm(true),
+    cobros: () => negParte('Cobros para hoy', volver + negLink(CRM_WEB, 'Abrir CRM')) + (negData ? negVistaCobros() : negCrm(false)),
     instagram: () => negParte('Instagram', volver) + ig.numeros + ig.porContestar + ig.bot
   }[negArea];
   if (detalle) return `<div class="neg">${detalle()}</div>`;
@@ -262,7 +315,7 @@ function negCrm(completo) {
       ['Caja del mes', money(m.caja), 'Cobrado menos egresos']])}
     ${negCuadros([
       ['Falta para los fijos', !total ? '—' : falta <= 0 ? '<span class="up">Cubiertos</span>' : money(falta), `${total ? `<span class="barra"><i style="width:${avance}%"></i></span>de ${money(total)} · ` : ''}${editar}`],
-      ['Cobros vencidos', vencidas.length ? `<span class="down">${int(vencidas.length)}</span>` : '0', money(sum(vencidas, d => d.amount_pending))],
+      ['Cobros vencidos', vencidas.length ? `<span class="down">${int(vencidas.length)}</span>` : '0', `${money(sum(vencidas, d => d.amount_pending))} · <button class="enlace" data-neg="area" data-area="cobros">Ver a quién cobrar</button>`],
       ['En servicio técnico', int(tecnico.length), 'Equipos'],
       ['Parados +45 días', int(parados.length), money(sum(parados, i => n0(i.cost) * i.stock))]])}`;
   }
