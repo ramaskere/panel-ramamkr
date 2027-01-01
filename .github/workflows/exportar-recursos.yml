@@ -1,0 +1,18 @@
+name: Exportar recursos a OpenReply
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save --silent pg@8
+      - run: node openreply/exportar-recursos.mjs
+        env:
+          DATA_PASS: ${{ secrets.DATA_PASS }}
+          DATABASE_URL: ${{ secrets.OR_DATABASE_URL }}
