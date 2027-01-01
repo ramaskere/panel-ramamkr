@@ -47,7 +47,7 @@ async function main() {
   if (!ok) {
     const r = await fetch(`${G}/${page.id}/subscribed_apps`, {
       method: "POST",
-      body: new URLSearchParams({ subscribed_fields: "messages,feed", access_token: page.access_token }),
+      body: new URLSearchParams({ subscribed_fields: "messages,messaging_postbacks,feed", access_token: page.access_token }),
     });
     const body = (await r.json()) as any;
     ok = Boolean(body.success);
