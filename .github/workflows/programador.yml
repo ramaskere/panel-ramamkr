@@ -66,6 +66,16 @@ jobs:
           ENCRYPTION_KEY: ${{ secrets.OR_ENCRYPTION_KEY }}
           META_GRAPH_API_VERSION: v25.0
           COMMENT_POLL_LOOKBACK_HOURS: "24"
+      - name: Precios del CRM para OpenReply
+        if: always()
+        continue-on-error: true
+        run: |
+          npm i --no-save --silent pg@8
+          node openreply/copiar-precios.mjs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          DATABASE_URL: ${{ secrets.OR_DATABASE_URL }}
       - name: OpenReply en Vercel (reintentos y comentarios perdidos)
         if: always()
         continue-on-error: true
