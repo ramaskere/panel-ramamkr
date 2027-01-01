@@ -199,6 +199,37 @@ main:has(.inicio) { padding-top: 10px; } body:has(.inicio) { padding-bottom: 8px
 .hb { display: grid; grid-template-columns: 110px 1fr 56px; gap: 10px; align-items: center; font-size: 13px; }
 .hb i { display: block; height: 16px; background: var(--accent); border-radius: 0 4px 4px 0; } .hb span:last-child { text-align: right; color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) { .fill { transition: width .3s; } }
+/* modo grabar */
+.grabar { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: flex; flex-direction: column; }
+.g-barra, .g-pie { display: flex; align-items: center; gap: 8px; padding: 10px 12px; flex: none; }
+.g-barra { border-bottom: 1px solid var(--line); padding-top: calc(10px + env(safe-area-inset-top, 0px)); color: var(--muted); font-weight: 600; }
+.g-barra .sp { flex: 1; }
+.g-pie { border-top: 1px solid var(--line); padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+.grabar button { min-height: 44px; min-width: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--raise); font-weight: 700; cursor: pointer; }
+.grabar button:disabled { opacity: .4; cursor: default; }
+.g-pie button { flex: 1; min-height: 52px; white-space: nowrap; font-size: 14px; }
+.grabar .g-pie .g-ok { flex: 1.3; background: var(--accent); color: var(--accent-ink); border: 0; }
+.g-cuerpo { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px 40px; }
+.g-in { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.g-tema { color: var(--muted); font-size: 14px; font-weight: 600; }
+.g-pantalla { background: var(--fg); color: var(--bg); border-radius: 16px; padding: 16px; }
+.g-pantalla h2 { font-size: calc(var(--letra) * 1.15); line-height: 1.2; font-weight: 800; }
+.g-pantalla p { margin: 6px 0 0; font-size: calc(var(--letra) * .8); font-weight: 600; }
+.g-nota { font-size: 15px; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; padding: 12px; margin: 0; }
+.g-nota b { color: var(--fg); }
+.g-quien { display: block; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .7; margin-bottom: 4px; }
+.g-linea { border-left: 4px solid var(--line); padding-left: 14px; font-size: var(--letra); line-height: 1.4; overflow-wrap: anywhere; }
+.g-linea p { margin: 0 0 10px; } .g-linea p:last-child { margin: 0; }
+.g-linea.vos { border-color: var(--accent); font-weight: 600; } .g-linea.vos .g-quien { color: var(--accent); opacity: 1; }
+.g-linea.otro { color: var(--warn); border-color: var(--warn); }
+.g-linea.cta { border: 2px solid var(--good); border-radius: 16px; padding: 16px; font-weight: 700; } .g-linea.cta .g-quien { color: var(--good); opacity: 1; }
+.grabar mark { background: var(--warn); color: #000; border-radius: 6px; padding: 0 5px; }
+.g-aviso { color: var(--bad); font-size: 14px; }
+@media (max-width: 720px) {
+  .kanban { display: flex; flex-direction: column; overflow-x: visible; }
+  .kcol { min-height: 0; } .kcol.vacia { display: none; }
+  .kanban .idea { font-size: 16px; padding: 14px; cursor: pointer; } .kanban .idea .dim { font-size: 14px; }
+}
 </style>
 </head>
 <body>
@@ -214,7 +245,8 @@ main:has(.inicio) { padding-top: 10px; } body:has(.inicio) { padding-bottom: 8px
 </div>
 <div id="modal-root"></div>
 
-<script src="contenido.js?v=3"></script>
+<script src="contenido.js?v=4"></script>
+<script src="grabar.js?v=1"></script>
 <script src="negocio.js?v=11"></script>
 <script>
 const STAGES = [['nuevo','Nuevo'],['contactado','Contactado'],['agendado','Agendado'],['venta','Venta'],['perdido','Perdido']];

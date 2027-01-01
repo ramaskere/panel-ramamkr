@@ -26,9 +26,9 @@ function viewIdeas() {
   };
   const cols = ETAPAS.map(([k, v]) => {
     const l = lista.filter(i => etapaDe(i) === k).sort((a, b) => n0(b.creado) - n0(a.creado)), ver = k === 'publicado' ? l.slice(0, 8) : l;
-    return `<div class="kcol" data-etapa="${k}"><div class="kcol-h">${v}<span>${l.length}</span></div>${ver.map(card).join('')}</div>`;
+    return `<div class="kcol${l.length ? '' : ' vacia'}" data-etapa="${k}"><div class="kcol-h">${v}<span>${l.length}</span></div>${ver.map(card).join('')}</div>`;
   }).join('');
-  return `<section class="sec"><div class="sec-head"><h2>Ideas</h2><span class="hint">Arrastrá cada tarjeta para cambiarla de etapa, o tocala para editarla y programarla.</span></div>${chips}<div class="kanban">${cols}</div></section>`;
+  return `<section class="sec"><div class="sec-head"><h2>Ideas</h2><span class="hint">Tocá una tarjeta para leer el guion completo.</span></div>${chips}<div class="kanban">${cols}</div></section>`;
 }
 
 /* ---------- fechas en hora de Argentina (UTC-3 fijo) ---------- */
@@ -340,7 +340,7 @@ function viewOrganico() {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-idea],[data-pilar],[data-andias],[data-anformato],[data-orden],[data-repetir]'); if (!t) return;
   const d = t.dataset;
-  if (d.idea !== undefined) return openIdea(d.idea || null);
+  if (d.idea !== undefined) return d.idea ? abrirGrabar(d.idea) : openIdea(null);
   if (d.repetir) { const p = S.posts.find(x => x.id === d.repetir); return p && openIdea(null, { titulo: 'Nueva versión: ' + p.titulo, formato: p.formato, cuenta: cuentaDe(p), guion: 'Basada en: ' + (p.url || p.titulo) }); }
   if (d.pilar) ideaFiltro = d.pilar; else if (d.andias) anDias = +d.andias; else if (d.anformato) anFormato = d.anformato; else anOrden = d.orden;
   render();
