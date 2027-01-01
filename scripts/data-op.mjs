@@ -5,7 +5,7 @@
 const { DATA_PASS, GITHUB_TOKEN, GITHUB_REPOSITORY, OPS } = process.env;
 for (const [k, v] of Object.entries({ DATA_PASS, GITHUB_TOKEN, GITHUB_REPOSITORY, OPS })) if (!v) throw new Error('Falta la variable ' + k);
 const ops = JSON.parse(OPS);
-const COLS = ['posts', 'camps', 'leads', 'recursos', 'config'];
+const COLS = ['posts', 'camps', 'leads', 'recursos', 'config', 'ideas'];
 for (const o of ops) if (!['init', 'set', 'update', 'del', 'del-prueba'].includes(o.t) || !COLS.includes(o.c) || !/^[\w.:-]{1,100}$/.test(o.id || '')) throw new Error('Operación no válida: ' + JSON.stringify({ t: o.t, c: o.c, id: o.id }));
 
 const GH = `https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/datos.enc.json`;
@@ -28,7 +28,7 @@ const gh = (url, opt = {}) => fetch(url, { ...opt, headers: { Accept: 'applicati
 
 for (let intento = 0; intento < 3; intento++) {
   const r = await gh(GH + '?t=' + Date.now());
-  let data = { posts: {}, camps: {}, leads: {}, recursos: {}, config: {} }, sha = null, salt = crypto.getRandomValues(new Uint8Array(16));
+  let data = { posts: {}, camps: {}, leads: {}, recursos: {}, config: {}, ideas: {} }, sha = null, salt = crypto.getRandomValues(new Uint8Array(16));
   if (r.ok) { const j = await r.json(), d = await decrypt(Buffer.from(j.content, 'base64').toString('utf8')); data = { ...data, ...d.data }; sha = j.sha; salt = d.salt; }
   else if (r.status !== 404) throw new Error('GitHub ' + r.status + ' al leer.');
   let hechas = 0;
