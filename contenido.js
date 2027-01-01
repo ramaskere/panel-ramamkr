@@ -293,6 +293,21 @@ function conclusiones(posts) {
   return out;
 }
 const ORDEN = { fecha: diaDe, vistas: p => n0(p.vistas), alcance: p => n0(p.alcance), inter: p => ratio(interDe(p), n0(p.alcance)) || 0, valor: p => valorDe(p) || 0, retencion: p => n0(p.segVistos), leads: p => byOrigin('post:' + p.id).leads };
+// Publicaciones de Instagram: se ve la pieza en el panel, con el visor oficial.
+const embedDe = url => { const m = String(url || '').match(/^https:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(p|reel|tv)\/([\w-]+)/); return m ? `https://www.instagram.com/${m[1]}/${m[2]}/embed/` : ''; };
+function verPieza(id) {
+  const p = S.posts.find(x => x.id === id); if (!p) return;
+  $('#modal-root').innerHTML = `<div class="overlay" data-cerrar><div class="modal visor">
+    <iframe src="${esc(embedDe(p.url))}" title="${esc(p.titulo || 'Publicación')}" allow="autoplay; encrypted-media; fullscreen"></iframe>
+    <span class="hint">${int(p.alcance)} de alcance · ${int(p.guardados)} guardados · ${int(p.compartidos)} compartidos</span>
+    <div class="actions"><a class="ir" href="${esc(p.url)}" target="_blank" rel="noopener">Abrir en Instagram ↗</a><button class="ghost" data-edit="posts:${esc(p.id)}">Editar datos</button><button class="ghost" data-cerrar>Cerrar</button></div></div></div>`;
+}
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-ver]'); if (v) return verPieza(v.dataset.ver);
+  if (e.target.matches('[data-cerrar]')) $('#modal-root').innerHTML = '';
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.visor')) $('#modal-root').innerHTML = ''; });
+
 function viewOrganico() {
   if (!S.posts.length) return `<div class="empty"><h3>Sin contenido cargado</h3><p>Tus publicaciones llegan solas desde Instagram cada 6 horas. También podés cargar una a mano.</p><button class="primary" data-new="posts">+ Nuevo contenido</button></div>`;
   const okF = p => anFormato === 'todos' || p.formato === anFormato, r = rango(anDias), ra = rango(anDias, 1);
@@ -307,7 +322,7 @@ function viewOrganico() {
   const concl = conclusiones(todos.filter(p => anDias ? diaDe(p) >= addDays(-90) : true));
   const rows = [...act].sort((a, b) => { const x = ORDEN[anOrden](a), y = ORDEN[anOrden](b); return typeof x === 'string' ? y.localeCompare(x) : y - x; }).map(p => {
     const s = byOrigin('post:' + p.id);
-    return `<tr class="click" data-edit="posts:${p.id}"><td class="dim">${dateLabel(diaDe(p))}</td><td class="title">${esc(p.titulo || 'Sin título')}<div class="sub">${esc(p.formato || '')}</div></td><td class="r">${p.vistas === undefined ? '—' : int(p.vistas)}</td><td class="r">${int(p.alcance)}</td><td class="r">${pct(ratio(interDe(p), n0(p.alcance)))}<div class="sub">${int(interDe(p))}</div></td><td class="r">${pct(valorDe(p))}<div class="sub">${int(n0(p.guardados) + n0(p.compartidos))}</div></td><td class="r">${p.segVistos === undefined ? '—' : dec(p.segVistos) + ' s'}${p.salto === undefined ? '' : `<div class="sub">${pct(p.salto)} saltea</div>`}</td><td class="r"><b>${s.leads}</b></td><td class="r">${s.ventas}<div class="sub">${s.ingresos ? money(s.ingresos) : ''}</div></td></tr>`;
+    return `<tr class="click" ${embedDe(p.url) ? `data-ver="${p.id}"` : `data-edit="posts:${p.id}"`}><td class="dim">${dateLabel(diaDe(p))}</td><td class="title">${esc(p.titulo || 'Sin título')}<div class="sub">${esc(p.formato || '')}</div></td><td class="r">${p.vistas === undefined ? '—' : int(p.vistas)}</td><td class="r">${int(p.alcance)}</td><td class="r">${pct(ratio(interDe(p), n0(p.alcance)))}<div class="sub">${int(interDe(p))}</div></td><td class="r">${pct(valorDe(p))}<div class="sub">${int(n0(p.guardados) + n0(p.compartidos))}</div></td><td class="r">${p.segVistos === undefined ? '—' : dec(p.segVistos) + ' s'}${p.salto === undefined ? '' : `<div class="sub">${pct(p.salto)} saltea</div>`}</td><td class="r"><b>${s.leads}</b></td><td class="r">${s.ventas}<div class="sub">${s.ingresos ? money(s.ingresos) : ''}</div></td></tr>`;
   });
   const th = (k, v) => `<button class="orden" data-orden="${k}" aria-pressed="${anOrden === k}">${v}${anOrden === k ? ' ↓' : ''}</button>`;
   return `<section class="sec"><div class="sec-head"><h2>Análisis de contenido</h2><span class="hint">Según fecha de publicación</span></div>${filtros}

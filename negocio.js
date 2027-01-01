@@ -157,22 +157,8 @@ function negInstagram() {
   const paraHoy = pendientes.filter(c => diaArt(c.fecha) === hoy).length;
   const ideas = delNegocio('ideas'), etapas = ETAPAS.slice(0, 4).map(([k, v]) => [v, ideas.filter(i => etapaDe(i) === k).length]);
   const proximas = pendientes.filter(c => semana.includes(diaArt(c.fecha)));
-  const contenido = negBloque('Programado', 'Ideas y fallas', negCuadros([
-    ['Sale hoy', int(paraHoy), `${int(proximas.length)} en 7 días`],
-    ['Días sin posteo', int(vacios), 'De los próximos 7'],
-    ['Fallaron', errores.length ? `<span class="down">${errores.length}</span>` : '0', 'Últimos 14 días'],
-    ['Ideas en camino', int(etapas.reduce((a, e) => a + e[1], 0)), etapas.map(([v, n]) => `${n} ${v.toLowerCase()}`).join(' · ')]])
-    + table([['Próximo'], ['Cuándo', 'r']], proximas.slice(0, 7).map(c => `<tr><td class="title">${esc(String(c.caption || c.id).split('\n')[0].slice(0, 70))}<div class="sub">${c.tipo === 'historia' ? 'Historia' : (c.imagenes || []).length > 1 ? 'Carrusel' : 'Post'}</div></td><td class="r">${dateLabel(diaArt(c.fecha))} · ${aLocal(c.fecha).slice(11)}</td></tr>`), 'Nada programado para los próximos 7 días.'));
-
   const diasIg = Object.entries(remote.data.metricas?.[NEG_CUENTA]?.dias || {}).sort();
-  const ult = diasIg.slice(-28).map(x => x[1]), conSeg = diasIg.filter(x => x[1].seguidores), seg = conSeg.at(-1)?.[1].seguidores;
-  const posts = delNegocio('posts').filter(p => p.fecha >= new Date(Date.now() - 28 * 864e5).toISOString().slice(0, 10)).sort((x, y) => n0(y.alcance) - n0(x.alcance)).slice(0, 5);
-  const redes = negBloque('Redes', '@goapple.sj · últimos 28 días', negCuadros([
-    ['Seguidores', seg ? int(seg) : '—', conSeg.length > 1 ? `${seg - conSeg[0][1].seguidores >= 0 ? '+' : ''}${int(seg - conSeg[0][1].seguidores)} desde ${esc(conSeg[0][0].slice(8))}/${esc(conSeg[0][0].slice(5, 7))}` : ''],
-    ['Alcance', ult.length ? int(sum(ult, d => d.alcance)) : '—', 'Suma de cada día'],
-    ['Clics al link', ult.length ? int(sum(ult, d => d.clics)) : '—', `${int(sum(ult, d => d.perfil))} visitas al perfil`]])
-    + negCard('Alcance diario', 'Últimos 28 días', negLinea(ult.map(d => n0(d.alcance)), Math.max(ult.length, 20))));
-  const mejores = negBloque('Publicaciones con más alcance', 'Últimos 28 días', table([['Publicación'], ['Alcance', 'r'], ['Guardados', 'r'], ['Compartidos', 'r']], posts.map(p => `<tr><td class="title">${esc(p.titulo)}<div class="sub">${esc(p.formato || '')}</div></td><td class="r">${int(p.alcance)}</td><td class="r">${int(p.guardados)}</td><td class="r">${int(p.compartidos)}</td></tr>`), 'Sin publicaciones en este período.'));
+  const conSeg = diasIg.filter(x => x[1].seguidores), seg = conSeg.at(-1)?.[1].seguidores;
   const delBot = leads.filter(l => String(l.origen || '').startsWith('rec:'));
   const semanaAtras = diaArt(Date.now() - 6 * 864e5), nuevos = delBot.filter(l => String(l.fecha || '') >= semanaAtras).length;
   const total = k => sum(recursos, r => r[k]), ventasIg = delBot.filter(l => l.etapa === 'venta').length;
@@ -186,7 +172,7 @@ function negInstagram() {
     ['Días sin posteo', vacios ? `<span class="down">${int(vacios)}</span>` : '0', vacios ? 'Programá contenido' : 'Semana cubierta'],
     ['Fallaron', errores.length ? `<span class="down">${errores.length}</span>` : '0', errores.length ? 'Revisalas en Calendario' : 'Nada para revisar'],
     ['Seguidores', seg ? int(seg) : '—', conSeg.length > 1 ? `${seg - conSeg[0][1].seguidores >= 0 ? '+' : ''}${int(seg - conSeg[0][1].seguidores)} en el período` : '']]);
-  return { numeros, porContestar, bot, contenido, redes, mejores, resumen };
+  return { numeros, porContestar, bot, resumen };
 }
 
 /* ---------- vista ---------- */
@@ -200,18 +186,20 @@ function negLogin() {
 }
 // Inicio: solo números. Listas y gráficos viven en el detalle de cada área.
 let negArea = '';
-const negParte = (t, area) => `<div class="sec-head parte"><h2>${t}</h2><button class="ghost" data-neg="area" data-area="${area}">${area ? 'Ver detalle →' : '← Volver al inicio'}</button></div>`;
+const negParte = (t, botones) => `<div class="sec-head parte"><h2>${t}</h2><span class="botones">${botones}</span></div>`;
+const negIr = (area, texto) => `<button class="ghost" data-neg="area" data-area="${area}">${texto}</button>`;
+const OPENREPLY = 'https://openreply-goapple.vercel.app/dashboard';
 function viewNegocio() {
   const ig = negInstagram();
+  const volver = negIr('', '← Volver al inicio');
   const detalle = {
-    plata: () => negParte('Negocio', '') + negCrm(true),
-    instagram: () => negParte('Instagram (OpenReply)', '') + ig.numeros + ig.porContestar + ig.bot,
-    contenido: () => negParte('Contenido', '') + ig.contenido + ig.redes + ig.mejores
+    plata: () => negParte('Negocio', volver) + negCrm(true),
+    instagram: () => negParte('Instagram', volver) + ig.numeros + ig.porContestar + ig.bot
   }[negArea];
   if (detalle) return `<div class="neg">${detalle()}</div>`;
   negMes = '';
-  const area = (t, id, c) => `<section class="area">${negParte(t, id)}${c}</section>`;
-  return `<div class="neg inicio">${area('Negocio', 'plata', negCrm(false))}<div class="dos">${area('Instagram', 'instagram', ig.numeros)}${area('Contenido', 'contenido', ig.resumen)}</div></div>`;
+  const area = (t, botones, c) => `<section class="area">${negParte(t, botones)}${c}</section>`;
+  return `<div class="neg inicio">${area('Negocio', negIr('plata', 'Ver detalle →'), negCrm(false))}<div class="dos">${area('Instagram', negIr('instagram', 'Lista') + `<a class="ir" href="${OPENREPLY}" target="_blank" rel="noopener">Abrir OpenReply ↗</a>`, ig.numeros)}${area('Contenido', '<button class="ghost" data-tab="organico">Ver orgánico →</button>', ig.resumen)}</div></div>`;
 }
 function negCrm(completo) {
   const sin = html => html;
