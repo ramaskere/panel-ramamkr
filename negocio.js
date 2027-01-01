@@ -157,13 +157,15 @@ function negInstagram() {
     ['Personas que consultaron', int(delBot.length), `${int(nuevos)} nuevas en 7 días`],
     ['Mensajes del bot', int(total('enviados')), `${int(total('comentarios'))} por comentario · ${int(total('dms'))} por DM`],
     ['Tocaron un botón', int(total('botones_tocados')), 'Eligieron una opción del menú']]);
-  const porGrabar = ideas.filter(i => ['idea', 'guion', 'produccion'].includes(etapaDe(i))).length;
+  const aGrabar = ideas.filter(i => ['idea', 'guion', 'produccion'].includes(etapaDe(i))).sort((a, b) => n0(b.creado) - n0(a.creado));
+  const grabados = ideas.filter(i => etapaDe(i) === 'listo').length;
   const resumen = negCuadros([
-    ['Para grabar', int(porGrabar), porGrabar ? 'Tocá "Ver guiones"' : 'Nada pendiente'],
     ['Sale hoy', int(paraHoy), `${int(proximas.length)} en 7 días`],
     ['Días sin posteo', vacios ? `<span class="down">${int(vacios)}</span>` : '0', vacios ? 'Programá contenido' : 'Semana cubierta'],
-    ['Fallaron', errores.length ? `<span class="down">${errores.length}</span>` : '0', errores.length ? 'Revisalas en Calendario' : 'Nada para revisar'],
-    ['Seguidores', seg ? int(seg) : '—', conSeg.length > 1 ? `${seg - conSeg[0][1].seguidores >= 0 ? '+' : ''}${int(seg - conSeg[0][1].seguidores)} en el período` : '']]);
+    ['Para grabar', int(aGrabar.length), aGrabar.length ? 'Tocá un video de la lista' : 'Nada pendiente'],
+    errores.length ? ['Fallaron', `<span class="down">${errores.length}</span>`, 'Revisalas en Calendario']
+      : ['Grabados sin programar', int(grabados), grabados ? 'Programalos desde Ideas' : 'Nada esperando']])
+    + (aGrabar.length ? `<div class="porgrabar">${aGrabar.map(i => `<button class="idea" data-idea="${i.id}"><b>${esc(i.titulo || 'Sin título')}</b>${i.gancho ? `<span class="dim">${esc(i.gancho)}</span>` : ''}</button>`).join('')}</div>` : '');
   return { numeros, porContestar, bot, resumen };
 }
 
