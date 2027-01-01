@@ -29,6 +29,7 @@ function lead(d, igsid, user, recurso, t, nota) {
   const usuario = user ? '@' + String(user).replace(/^@/, '') : prev.usuario || '';
   d.leads[id] = { ...prev, cuenta: CUENTA, usuario, nombre: prev.nombre || usuario || 'Contacto de Instagram', fecha: prev.fecha || fecha(t),
     origen: prev.origen || 'rec:' + recurso, etapa: prev.etapa || 'nuevo', creado: prev.creado || new Date(t).getTime(),
+    ultimo: Math.max(prev.ultimo || 0, new Date(t).getTime()),
     notas: [prev.notas, `${fecha(t)} ${nota}`].filter(Boolean).join('\n') };
 }
 
