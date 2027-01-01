@@ -181,7 +181,12 @@ function negInstagram() {
     ['Personas que consultaron', int(delBot.length), `${int(nuevos)} nuevas en 7 días`],
     ['Mensajes del bot', int(total('enviados')), `${int(total('comentarios'))} por comentario · ${int(total('dms'))} por DM`],
     ['Ventas de Instagram', int(ventasIg), delBot.length ? `${Math.round(ventasIg / delBot.length * 100)}% de las consultas` : '']]);
-  return { numeros, porContestar, bot, contenido, redes, mejores };
+  const resumen = negCuadros([
+    ['Sale hoy', int(paraHoy), `${int(proximas.length)} en 7 días`],
+    ['Días sin posteo', vacios ? `<span class="down">${int(vacios)}</span>` : '0', vacios ? 'Programá contenido' : 'Semana cubierta'],
+    ['Fallaron', errores.length ? `<span class="down">${errores.length}</span>` : '0', errores.length ? 'Revisalas en Calendario' : 'Nada para revisar'],
+    ['Seguidores', seg ? int(seg) : '—', conSeg.length > 1 ? `${seg - conSeg[0][1].seguidores >= 0 ? '+' : ''}${int(seg - conSeg[0][1].seguidores)} en el período` : '']]);
+  return { numeros, porContestar, bot, contenido, redes, mejores, resumen };
 }
 
 /* ---------- vista ---------- */
@@ -193,12 +198,21 @@ function negLogin() {
     <div class="err" role="alert">${esc(negErr)}</div>
     <div class="actions"><button class="primary" type="submit">Conectar</button></div></form>`;
 }
-const negParte = t => `<h2 class="parte">${t}</h2>`;
+// Inicio: solo números. Listas y gráficos viven en el detalle de cada área.
+let negArea = '';
+const negParte = (t, area) => `<div class="sec-head parte"><h2>${t}</h2><button class="ghost" data-neg="area" data-area="${area}">${area ? 'Ver detalle →' : '← Volver al inicio'}</button></div>`;
 function viewNegocio() {
   const ig = negInstagram();
-  return `<div class="neg">${negCrm()}${negParte('Instagram (OpenReply)')}${ig.numeros}${ig.porContestar}${ig.bot}${negParte('Contenido')}${ig.contenido}${ig.redes}${ig.mejores}</div>`;
+  const detalle = {
+    plata: () => negParte('Negocio', '') + negCrm(true),
+    instagram: () => negParte('Instagram (OpenReply)', '') + ig.numeros + ig.porContestar + ig.bot,
+    contenido: () => negParte('Contenido', '') + ig.contenido + ig.redes + ig.mejores
+  }[negArea];
+  if (detalle) return `<div class="neg">${detalle()}</div>`;
+  negMes = '';
+  return `<div class="neg">${negParte('Negocio', 'plata')}${negCrm(false)}${negParte('Instagram', 'instagram')}${ig.numeros}${negParte('Contenido', 'contenido')}${ig.resumen}</div>`;
 }
-function negCrm() {
+function negCrm(completo) {
   const sin = html => html;
   if (!negSesion()) return sin(negCuadros([['Facturación', '—', 'Del mes'], ['Ganancia', '—', 'Del mes'], ['Ventas', '—', 'Del mes'], ['Caja del mes', '—', 'Cobrado menos egresos']])
     + '<div class="hero"><span class="eyebrow">Objetivo del mes: pagar los fijos</span><div class="big">Conectá el CRM para verlo</div><div class="track"><div class="fill" style="width:0"></div></div></div>' + negLogin());
@@ -247,6 +261,18 @@ function negCrm() {
   const modelos = {}; m.ventas.forEach(v => modelos[v.model] = (modelos[v.model] || 0) + n0(v.quantity));
   const porVendedor = negData.vendedores.map(s => [s.name, sum(m.ventas.filter(v => v.seller_id === s.id), v => v.quantity)]).filter(x => x[1]).sort((x, y) => y[1] - x[1]);
 
+  if (!completo) return `${negCuadros([
+    ['Facturación', money(m.vendido), delta(m.vendido, ant.vendido)],
+    ['Ganancia', money(m.ganancia), delta(m.ganancia, ant.ganancia)],
+    ['Ventas', int(m.unidades), m.unidades ? `Ticket ${money(m.vendido / m.unidades)}` : ''],
+    ['Caja del mes', money(m.caja), 'Cobrado menos egresos']])}
+  ${hero}
+  ${negCuadros([
+    ['Leads sin contactar', sinContactar.length ? `<span class="down">${int(sinContactar.length)}</span>` : '0', 'Del CRM'],
+    ['Cobros vencidos', vencidas.length ? `<span class="down">${int(vencidas.length)}</span>` : '0', money(sum(vencidas, d => d.amount_pending))],
+    ['En servicio técnico', int(tecnico.length), 'Equipos'],
+    ['Parados +45 días', int(parados.length), money(sum(parados, i => n0(i.cost) * i.stock))]])}`;
+
   const html = `
   <div class="cal-head"><button class="ghost" data-neg="antes" aria-label="Mes anterior">←</button><h2>${mesNombre(negMes)}</h2><button class="ghost" data-neg="despues" aria-label="Mes siguiente" ${enCurso ? 'disabled' : ''}>→</button><span class="hint">CRM leído ${new Date(negHora).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}</span><button class="ghost" data-neg="recargar">Actualizar</button><button class="ghost" data-neg="salir">Desconectar CRM</button></div>
   ${negErr ? `<div class="err">${esc(negErr)}</div>` : ''}
@@ -287,9 +313,11 @@ function negFormFijos() {
     <div class="actions"><button class="primary" type="submit">Guardar</button><button class="ghost" type="button" data-neg="cerrar">Cancelar</button></div></form></div>`;
 }
 document.addEventListener('click', e => {
+  if (e.target.closest('[data-tab="negocio"]')) negArea = '';
   const b = e.target.closest('[data-neg]'); if (!b) return;
   const a = b.dataset.neg;
   if (a === 'fijos') return negFormFijos();
+  if (a === 'area') { negArea = b.dataset.area; render(); window.scrollTo(0, 0); return; }
   if (a === 'cerrar') { $('#modal-root').innerHTML = ''; return; }
   if (a === 'contestado') {
     if (db) db.collection('leads').doc(b.dataset.id).update({ etapa: 'contactado', contestado: Date.now() }).catch(err => { dbError = err.message; render(); });

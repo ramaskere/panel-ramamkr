@@ -167,7 +167,7 @@ table.heat td[style] { background: color-mix(in srgb, var(--accent) var(--p), tr
 @media (max-width: 700px) { .cal-day { min-height: 56px; padding: 4px; } .cal-chip span, .cal-chip b { display: none; } .cal-chip { padding: 0; height: 8px; } .cal-dow { padding: 6px 2px; font-size: 10px; text-align: center; letter-spacing: 0; } }
 @media (max-width: 520px) { .fields { grid-template-columns: 1fr; } .frow { grid-template-columns: 70px 1fr 90px; gap: 8px; } }
 /* negocio */
-.parte { font-size: 22px; border-top: 1px solid var(--line); padding-top: 24px; margin: 12px 0 0; }
+.parte { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 8px; } .neg > .parte:first-child { border: 0; padding: 0; margin: 0; } .parte h2 { font-size: 22px; }
 .neg { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
 .neg .kpi b { font-size: 21px; overflow-wrap: anywhere; }
 .neg table { min-width: 0; }
@@ -201,7 +201,7 @@ table.heat td[style] { background: color-mix(in srgb, var(--accent) var(--p), tr
 <div id="modal-root"></div>
 
 <script src="contenido.js?v=1"></script>
-<script src="negocio.js?v=5"></script>
+<script src="negocio.js?v=6"></script>
 <script>
 const STAGES = [['nuevo','Nuevo'],['contactado','Contactado'],['agendado','Agendado'],['venta','Venta'],['perdido','Perdido']];
 const STAGE_LABEL = Object.fromEntries(STAGES);
