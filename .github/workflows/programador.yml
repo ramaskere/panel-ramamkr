@@ -84,3 +84,11 @@ jobs:
         run: |
           [ -z "$CRON" ] && { echo "Sin OR_CRON_SECRET: no se llama"; exit 0; }
           curl -sS -m 90 -o /dev/null -w "OpenReply: %{http_code}\n" -H "Authorization: Bearer $CRON" https://openreply-goapple.vercel.app/api/cron/tick
+      - name: Datos de OpenReply al panel
+        if: always()
+        continue-on-error: true
+        run: node openreply/sincronizar-panel.mjs
+        env:
+          DATA_PASS: ${{ secrets.DATA_PASS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DATABASE_URL: ${{ secrets.OR_DATABASE_URL }}
