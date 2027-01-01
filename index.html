@@ -214,7 +214,7 @@ main:has(.inicio) { padding-top: 10px; } body:has(.inicio) { padding-bottom: 8px
 </div>
 <div id="modal-root"></div>
 
-<script src="contenido.js?v=2"></script>
+<script src="contenido.js?v=3"></script>
 <script src="negocio.js?v=9"></script>
 <script>
 const STAGES = [['nuevo','Nuevo'],['contactado','Contactado'],['agendado','Agendado'],['venta','Venta'],['perdido','Perdido']];
@@ -443,11 +443,11 @@ function render() {
   const verNegocio = cuentaSel !== 'ramaruiz.ads'; // Negocio es solo de GO APPLE
   if (tab === 'negocio' && !verNegocio) tab = 'resumen';
   // En GO APPLE los leads y las respuestas automáticas se manejan en OpenReply.
-  const oculta = k => k === 'negocio' ? !verNegocio : cuentaSel === 'goapple.sj' && ['resumen', 'leads', 'recursos'].includes(k);
+  const oculta = k => k === 'negocio' ? !verNegocio : cuentaSel === 'goapple.sj' && ['resumen', 'leads', 'recursos', 'ideas'].includes(k);
   if (oculta(tab)) tab = 'negocio';
   $('#tabs').innerHTML = TABS.filter(t => !oculta(t[0])).map(([k, v]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${v}</button>`).join('');
   const cur = TABS.find(t => t[0] === tab);
-  $('#add-btn').textContent = cur[2]; $('#add-btn').dataset.new = cur[3];
+  $('#add-btn').textContent = cuentaSel === 'goapple.sj' && cur[3] === 'ideas' ? '+ Programar' : cur[2]; $('#add-btn').dataset.new = cur[3];
   const cs = $('#cuenta-sel');
   cs.hidden = needSetup || LISTA.length < 2;
   cs.innerHTML = '<option value="todas">Todas las cuentas</option>' + LISTA.map(u => `<option value="${esc(u)}">@${esc(u)}</option>`).join('');
