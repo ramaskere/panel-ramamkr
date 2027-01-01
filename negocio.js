@@ -1,6 +1,6 @@
 /* Pestaña Negocio (GO APPLE). Lee el CRM en el momento, SOLO LECTURA: los datos no se guardan en el repo ni en el navegador.
    La URL y la anon key son públicas por diseño; sin iniciar sesión la base no devuelve filas (RLS).
-   Usa del panel: $, esc, int, money, today, kpi, table, S, remote, cola, db, render, setSync. */
+   Usa del panel: $, esc, int, money, today, kpi, table, S, remote, cola, db, render. */
 const CRM_URL = 'https://irhkgrlmdylrbznzawhr.supabase.co';
 const CRM_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlyaGtncmxtZHlscmJ6bnphd2hyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwNTYyMTgsImV4cCI6MjA5MDYzMjIxOH0.EAQaCPxqi-FeBkeCK0AgURl0EvkznhnP6Pnr_vALhcE';
 const NEG_SES = 'panel-negocio-sesion', NEG_CUENTA = 'goapple.sj';
@@ -37,16 +37,16 @@ async function negCargar() {
       negLeer('pending_receivables', 'id,client_name,concept,amount_pending,due_date,sale_id'),
       negLeer('pipeline_leads', 'id,name,phone,stage,created_at'),
       negLeer('salespeople', 'id,name'),
-      negLeer('crm_settings', 'dolar_blue_ars_per_usd')
+      negLeer('crm_settings', '*')
     ]);
-    negData = { ventas, caja, stock, deudas, leads, vendedores, dolar: n0(ajustes[0]?.dolar_blue_ars_per_usd) };
+    negData = { ventas, caja, stock, deudas, leads, vendedores, dolar: n0(ajustes[0]?.dolar_blue_ars_per_usd), fijos: ajustes[0]?.store_costs || [] };
     negHora = Date.now();
   } catch (e) {
     negErr = e.message || 'Sin conexión con el CRM.';
     if (e.sesion) { negGuardar(''); negData = null; }
   }
   negCargando = false;
-  if (tab === 'negocio' && !document.querySelector('#form-fijos')) render();
+  if (tab === 'negocio') render();
 }
 
 /* ---------- cálculos (mismas reglas que el CRM) ---------- */
@@ -83,18 +83,8 @@ function resumenMes(mes, hastaDia = 31) {
     gastos: sum(caja.filter(esOperativo), c => c.amount), caja: sum(ventas, cobrado) + ingresos - egresos };
 }
 
-/* ---------- gastos fijos (se guardan cifrados en el panel) ---------- */
-const fijosTexto = () => (S.config.find(c => c.id === 'fijos') || {}).texto || '';
-function fijos() {
-  return fijosTexto().split('\n').map(l => {
-    const m = l.trim().match(/^(.*?)[:\s]\s*(US\$|U\$S|USD|\$)?\s*([\d.,]+)\s*(usd|ars|pesos)?$/i);
-    if (!m) return null;
-    let monto = Number(m[3].replace(/\./g, '').replace(',', '.'));
-    const pesos = m[2] === '$' && !/usd/i.test(m[4] || '') || /ars|pesos/i.test(m[4] || '');
-    if (pesos) monto = negData?.dolar ? monto / negData.dolar : NaN;
-    return Number.isFinite(monto) ? { nombre: m[1].replace(/:$/, '').trim(), monto, pesos } : null;
-  }).filter(Boolean);
-}
+/* ---------- gastos fijos: se cargan en el CRM (Metas > Costos fijos), en US$ ---------- */
+const fijos = () => (negData?.fijos || []).map(c => ({ nombre: String(c.name || 'Sin nombre'), monto: n0(c.amount) })).filter(f => f.monto > 0);
 
 /* ---------- gráficos ---------- */
 const negCard = (titulo, sub, cuerpo) => `<div class="card"><h3>${titulo}</h3><span class="hint">${sub}</span>${cuerpo}</div>`;
@@ -278,7 +268,7 @@ function negCrm(completo) {
   const diaCubierto = total ? acum.findIndex(v => v >= total) + 1 : 0;
 
   let hero;
-  if (!total) hero = `<div class="hero"><span class="eyebrow">Objetivo del mes: pagar los fijos</span><div class="big">Cargá tus gastos fijos</div><span class="hint">Alquiler, agua, luz, sueldos. Con eso se calcula cuánto falta.</span><div class="actions"><button class="primary" data-neg="fijos">Cargar fijos</button></div></div>`;
+  if (!total) hero = `<div class="hero"><span class="eyebrow">Objetivo del mes: pagar los fijos</span><div class="big">Cargá tus gastos fijos</div><span class="hint">Se cargan en el CRM, en Metas > Costos fijos.</span><div class="actions">${negLink(CRM_WEB, 'Cargalos en el CRM')}</div></div>`;
   else hero = `<div class="hero"><span class="eyebrow">Objetivo de ${mesNombre(negMes)}: pagar los fijos (${money(total)})</span>
     <div class="big num">${falta <= 0 ? `<span class="up">Cubiertos</span> <span class="dim sub">el día ${diaCubierto}</span>` : `Faltan ${money(falta)} <span class="dim sub">${porVenta ? `≈ ${Math.ceil(falta / porVenta)} ventas` : ''}</span>`}</div>
     <div class="track"><div class="fill" style="width:${Math.max(0, Math.min(100, m.ganancia / total * 100))}%${falta <= 0 ? ';background:var(--good)' : ''}"></div></div>
@@ -307,7 +297,7 @@ function negCrm(completo) {
 
   if (!completo) {
     const avance = total ? Math.max(0, Math.min(100, m.ganancia / total * 100)) : 0;
-    const editar = `<button class="enlace" data-neg="fijos">${total ? 'Editar' : 'Cargar fijos'}</button>`;
+    const editar = negLink(CRM_WEB, total ? 'Editar en el CRM' : 'Cargalos en el CRM');
     return `${negCuadros([
       ['Facturación', money(m.vendido), delta(m.vendido, ant.vendido)],
       ['Ganancia', money(m.ganancia), delta(m.ganancia, ant.ganancia)],
@@ -348,24 +338,15 @@ function negCrm(completo) {
     ${negCard('Lo que más sale', mesNombre(negMes), negHbar(Object.entries(modelos).sort((x, y) => y[1] - x[1]).slice(0, 6)))}
     ${negCard('Vendedores', `Comisiones sin pagar: ${money(sum(impagas, v => v.commission_amount))}`, negHbar(porVendedor))}
   </div>`)}
-  ${negBloque('Gastos fijos del mes', '<button class="ghost" data-neg="fijos">Editar</button>', `<div class="todo">${lista.map(f => `<div class="par"><span>${esc(f.nombre)}${f.pesos ? ' <span class="dim">(en pesos, al blue del CRM)</span>' : ''}</span><span class="num">${money(f.monto)}</span></div>`).join('') || '<div class="par"><span class="dim">Sin fijos cargados.</span></div>'}</div>`)}`;
+  ${negBloque('Gastos fijos del mes', negLink(CRM_WEB, 'Editar en el CRM'), `<div class="todo">${lista.map(f => `<div class="par"><span>${esc(f.nombre)}</span><span class="num">${money(f.monto)}</span></div>`).join('') || '<div class="par"><span class="dim">Sin fijos cargados.</span></div>'}</div>`)}`;
   return html;
 }
 
-function negFormFijos() {
-  $('#modal-root').innerHTML = `<div class="overlay"><form class="modal" id="form-fijos"><h3>Gastos fijos por mes</h3>
-    <span class="hint">Uno por línea. Sin signo o con US$ son dólares; con $ son pesos (al blue del CRM).</span>
-    <div class="field"><textarea id="fijos-texto" rows="8" placeholder="Alquiler: $ 600000&#10;Agua: $ 15000&#10;Internet: 20">${esc(fijosTexto())}</textarea></div>
-    <div class="err" role="alert"></div>
-    <div class="actions"><button class="primary" type="submit">Guardar</button><button class="ghost" type="button" data-neg="cerrar">Cancelar</button></div></form></div>`;
-}
 document.addEventListener('click', e => {
   if (e.target.closest('[data-tab="negocio"]')) negArea = '';
   const b = e.target.closest('[data-neg]'); if (!b) return;
   const a = b.dataset.neg;
-  if (a === 'fijos') return negFormFijos();
   if (a === 'area') { negArea = b.dataset.area; render(); window.scrollTo(0, 0); return; }
-  if (a === 'cerrar') { $('#modal-root').innerHTML = ''; return; }
   if (a === 'contestado') {
     if (db) db.collection('leads').doc(b.dataset.id).update({ etapa: 'contactado', contestado: Date.now() }).catch(err => { dbError = err.message; render(); });
     return;
@@ -383,14 +364,6 @@ document.addEventListener('submit', async e => {
     try { await negAuth('password', { email: $('#neg-mail').value.trim(), password: $('#neg-pass').value }); }
     catch (err) { negErr = err.message || 'Sin conexión con el CRM.'; }
     render();
-  }
-  if (e.target.id === 'form-fijos') {
-    e.preventDefault();
-    try {
-      if (!db) throw new Error('Primero conectá el panel.');
-      await db.collection('config').doc('fijos').set({ cuenta: NEG_CUENTA, texto: $('#fijos-texto').value.trim() });
-      $('#modal-root').innerHTML = ''; render();
-    } catch (err) { e.target.querySelector('.err').textContent = err.message; }
   }
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && tab === 'negocio' && negData && Date.now() - negHora > 60000) negCargar(); });
