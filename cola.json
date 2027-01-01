@@ -1251,7 +1251,8 @@
     ],
     "caption": "Si no dice \"Hola\", no es nuevo. 👋\n\nUn iPhone nuevo de verdad arranca con la pantalla de \"Hola\" y te pide configurarlo. Si entra directo al inicio, ya lo usó alguien.\n\nAdentro: solo las apps de Apple, sin fotos ni contactos.\n\nY los números cierran: batería al 100% e IMEI igual al de la caja.\n\nGuardalo. 📌\n\nComentá ENCARGUE.",
     "cuenta": "goapple.sj",
-    "estado": "pendiente"
+    "estado": "publicando",
+    "reserva": "30037f75-4e82-4bb1-abe8-2214992d055d"
   },
   {
     "id": "2027-01-02-documentos",
