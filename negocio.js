@@ -173,7 +173,15 @@ function negInstagram() {
     ['Clics al link', ult.length ? int(sum(ult, d => d.clics)) : '—', `${int(sum(ult, d => d.perfil))} visitas al perfil`]])
     + negCard('Alcance diario', 'Últimos 28 días', negLinea(ult.map(d => n0(d.alcance)), Math.max(ult.length, 20))));
   const mejores = negBloque('Publicaciones con más alcance', 'Últimos 28 días', table([['Publicación'], ['Alcance', 'r'], ['Guardados', 'r'], ['Compartidos', 'r']], posts.map(p => `<tr><td class="title">${esc(p.titulo)}<div class="sub">${esc(p.formato || '')}</div></td><td class="r">${int(p.alcance)}</td><td class="r">${int(p.guardados)}</td><td class="r">${int(p.compartidos)}</td></tr>`), 'Sin publicaciones en este período.'));
-  return { porContestar, bot, contenido, redes, mejores };
+  const delBot = leads.filter(l => String(l.origen || '').startsWith('rec:'));
+  const semanaAtras = diaArt(Date.now() - 6 * 864e5), nuevos = delBot.filter(l => String(l.fecha || '') >= semanaAtras).length;
+  const total = k => sum(recursos, r => r[k]), ventasIg = delBot.filter(l => l.etapa === 'venta').length;
+  const numeros = negCuadros([
+    ['Por contestar', pend.length ? `<span class="down">${int(pend.length)}</span>` : '0', `${deHoy} de hoy${rotos ? ` · ${rotos} sin mensaje` : ''}`],
+    ['Personas que consultaron', int(delBot.length), `${int(nuevos)} nuevas en 7 días`],
+    ['Mensajes del bot', int(total('enviados')), `${int(total('comentarios'))} por comentario · ${int(total('dms'))} por DM`],
+    ['Ventas de Instagram', int(ventasIg), delBot.length ? `${Math.round(ventasIg / delBot.length * 100)}% de las consultas` : '']]);
+  return { numeros, porContestar, bot, contenido, redes, mejores };
 }
 
 /* ---------- vista ---------- */
@@ -188,11 +196,12 @@ function negLogin() {
 const negParte = t => `<h2 class="parte">${t}</h2>`;
 function viewNegocio() {
   const ig = negInstagram();
-  return `<div class="neg">${negCrm()}${negParte('Instagram (OpenReply)')}${ig.porContestar}${ig.bot}${negParte('Contenido')}${ig.contenido}${ig.redes}${ig.mejores}</div>`;
+  return `<div class="neg">${negCrm()}${negParte('Instagram (OpenReply)')}${ig.numeros}${ig.porContestar}${ig.bot}${negParte('Contenido')}${ig.contenido}${ig.redes}${ig.mejores}</div>`;
 }
 function negCrm() {
   const sin = html => html;
-  if (!negSesion()) return sin(negLogin());
+  if (!negSesion()) return sin(negCuadros([['Facturación', '—', 'Del mes'], ['Ganancia', '—', 'Del mes'], ['Ventas', '—', 'Del mes'], ['Caja del mes', '—', 'Cobrado menos egresos']])
+    + '<div class="hero"><span class="eyebrow">Objetivo del mes: pagar los fijos</span><div class="big">Conectá el CRM para verlo</div><div class="track"><div class="fill" style="width:0"></div></div></div>' + negLogin());
   if (!negData) {
     if (!negErr) { negCargar(); return sin('<p class="hint">Leyendo el CRM…</p>'); }
     return sin(`<div class="empty"><h3>No se pudo leer el CRM</h3><p>${esc(negErr)}</p><div class="actions"><button class="primary" data-neg="recargar">Reintentar</button><button class="ghost" data-neg="salir">Desconectar</button></div></div>`);

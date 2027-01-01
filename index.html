@@ -180,7 +180,7 @@ table.heat td[style] { background: color-mix(in srgb, var(--accent) var(--p), tr
 .todo > div.par { grid-template-columns: 1fr auto; } .todo > div:last-child { border: 0; }
 .todo b { font-size: 20px; text-align: right; } .urg b { color: var(--bad); } .med b { color: var(--warn); }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.card h3 { font-size: 14px; } .card svg { width: 100%; height: auto; display: block; }
+.card h3 { font-size: 14px; } .card svg { width: 100%; height: auto; max-height: 220px; display: block; }
 .card svg text { fill: var(--muted); font-size: 11px; } .card svg text.v { fill: var(--fg); font-weight: 700; } .card .m { fill: var(--accent); }
 .hb { display: grid; grid-template-columns: 110px 1fr 56px; gap: 10px; align-items: center; font-size: 13px; }
 .hb i { display: block; height: 16px; background: var(--accent); border-radius: 0 4px 4px 0; } .hb span:last-child { text-align: right; color: var(--muted); }
@@ -201,7 +201,7 @@ table.heat td[style] { background: color-mix(in srgb, var(--accent) var(--p), tr
 <div id="modal-root"></div>
 
 <script src="contenido.js?v=1"></script>
-<script src="negocio.js?v=3"></script>
+<script src="negocio.js?v=5"></script>
 <script>
 const STAGES = [['nuevo','Nuevo'],['contactado','Contactado'],['agendado','Agendado'],['venta','Venta'],['perdido','Perdido']];
 const STAGE_LABEL = Object.fromEntries(STAGES);
